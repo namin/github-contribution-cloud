@@ -32,9 +32,12 @@
   <div class="intro">
     <section class="start">
       <h1>GitHub<br>at a glance<span>.</span></h1>
-      <p class="lead">Explore the public projects a GitHub user has starred and contributed to, grouped by topic and language.</p>
+      <p class="lead" id="lead">Explore the public projects a GitHub user has starred and contributed to, grouped by topic and language.</p>
       <form id="generate" autocomplete="off">
-        <label for="username">GitHub username <span>(optional)</span></label>
+        <div class="row between">
+          <label for="username">GitHub username <span>(optional)</span></label>
+          <a id="lookup" hidden>View cloud →</a>
+        </div>
         <div class="row input-box">
           <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-1a8 6 0 0 1 16 0v1"/></svg>
           <input id="username" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Leave blank for your account">
@@ -49,7 +52,7 @@
           <svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="5.25"/><path d="M12 11 21 2m-5 5 3 3m0-6 3 3"/></svg>
           <input id="token" type="password" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="github_pat_…" required maxlength="512" aria-describedby="privacy">
         </div>
-        <button type="submit" class="primary row">Generate cloud <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+        <button type="submit" class="primary row"><span id="action">Generate and publish</span> <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
       </form>
       <section id="scanning" hidden aria-live="polite">
         <div class="row between"><strong id="phase">Checking GitHub…</strong><button id="cancel">Cancel</button></div>
@@ -59,11 +62,11 @@
       <p id="message" role="alert" hidden></p>
       <div class="privacy row" id="privacy">
         <svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>
-        <p>Use a read-only token with public access. This site’s Worker uses it to query GitHub and never saves it. <button id="permissions">Permissions</button></p>
+        <p>Anyone can view the matching public projects at <strong id="public-path">/username</strong>. Use a read-only token. We never save it. <button id="permissions">Permissions</button></p>
       </div>
       <noscript>Enable JavaScript to generate a cloud.</noscript>
     </section>
-    <button id="example" type="button" aria-label="Explore @namin’s example cloud" disabled>
+    <button id="example" type="button" aria-label="Explore @namin’s cloud" disabled>
       <span id="art" aria-hidden="true"></span>
       <span class="row example-link">Explore @namin’s cloud <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
     </button>
@@ -71,11 +74,11 @@
 </div>
 <dialog id="help" aria-labelledby="help-title">
   <div class="row between"><h2 id="help-title">How it works</h2><button class="icon" id="close-help" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
-  <p>Use your own token for every scan. Leave the username blank for your cloud, or enter a username like <strong>octocat</strong> or <strong>@octocat</strong> to explore someone else’s public projects.</p>
+  <p>Visit <strong>/username</strong> to open a saved cloud without a token. To generate one, use your own token. Leave the username blank for your account, or enter a name like <strong>octocat</strong> or <strong>@octocat</strong>.</p>
   <p><strong>Use a short-lived, fine-grained GitHub token.</strong> Choose public repositories (read-only), with read access to Starring under account permissions. Repository metadata is read-only. No write permissions are needed.</p>
   <p>Only use a deployment you trust. Your browser sends the token to this site’s Cloudflare Worker for each page of the scan. The Worker uses it with GitHub. Neither the app nor the Worker saves your token.</p>
   <p>The cloud includes public repositories the selected user has starred where GitHub lists them among the first 30 contributors. A large star list can take several minutes.</p>
-  <p>The Worker reuses public contributor IDs and counts for 24 hours. It checks which repositories are public on every scan. It never saves star lists or generated clouds.</p>
+  <p>Generating publishes the matching public projects until a new scan replaces them. This can reveal that you starred these projects even if you hide stars on your GitHub profile. The Worker saves matches as it scans and reuses contributor counts for 24 hours.</p>
   <p>Download the interactive HTML file to keep it or share it. It includes the selected user’s public project data and works offline.</p>
 </dialog>
 <div id="viewer" hidden></div>

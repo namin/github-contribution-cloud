@@ -141,6 +141,10 @@ h2 { font-size: 19px; line-height: 1.3; font-weight: 650; letter-spacing: -.036e
 #selection:hover { background: var(--soft) }
 #selection svg { width: 14px; height: 14px }
 #repos { overflow: auto; padding: 0 26px; scrollbar-width: thin; scrollbar-color: var(--line) transparent }
+.make-cloud { flex: none; justify-content: center; gap: 9px; padding: 16px; margin-top: auto; border-top: 1px solid var(--line); font-size: 14px; font-weight: 600; letter-spacing: -.02em }
+.make-cloud:hover { background: var(--soft) }
+.make-cloud svg:first-child { width: 22px; height: 22px; stroke: none }
+.make-cloud svg:last-child { width: 15px; height: 15px; color: var(--body) }
 .repo { padding: 20px 0; display: block; position: relative; border-bottom: 1px solid var(--line); letter-spacing: -.012em }
 .repo:focus-visible { outline-offset: -1px }
 .repo-head { gap: 14px; align-items: flex-start; font-size: 16px; font-weight: 650; letter-spacing: -.022em; line-height: 1.32; overflow-wrap: anywhere }
@@ -173,6 +177,7 @@ dialog small { display: block; border-top: 1px solid var(--line); padding-top: 1
   main { display: block }
   #explorer { height: clamp(490px, 68svh, 760px) }
   aside { border-top: 1px solid var(--line); border-left: 0 }
+  .make-cloud { order: -1; padding: 12px; border-top: 0; border-bottom: 1px solid var(--line) }
   .repo-header { padding: 16px var(--gutter); background-color: var(--paper); position: sticky; top: 0; z-index: 4 }
   #repos { padding: 0 var(--gutter); overflow: visible }
   .toolbar { padding-top: 16px }

@@ -13,7 +13,15 @@ const repo = (id, name, extra = {}) => ({
 // Nothing in these tests requires network access or real credentials.
 function setup(t, github) {
   const runtime = new Miniflare(convertV4MiniflareOptions({
-    cf: false, modules: true, scriptPath: config.main, compatibilityDate: config.compatibility_date,
+    cf: false, compatibilityDate: config.compatibility_date,
+    modules: [config.main, 'public/snapshot.js'].map(path => ({ type: 'ESModule', path })),
+    serviceBindings: {
+      ASSETS: request => {
+        const path = new URL(request.url).pathname;
+        if (!['/index.html', '/example.json'].includes(path)) return new Response(null, { status: 404 });
+        return new Response(readFileSync('public' + path));
+      }
+    },
     d1Databases: [config.d1_databases[0].binding],
     outboundService: async request => {
       const url = new URL(request.url);
@@ -27,13 +35,19 @@ function setup(t, github) {
     }
   }));
   t.after(() => runtime.dispose());
-  const send = (login = 'alfa', page = 1, username = '') => runtime.dispatchFetch('https://example.com/api/scan?page=' + page, {
+  const send = (login = 'alfa', page = 1, username = '', run = '') => runtime.dispatchFetch('https://example.com/api/scan?page=' + page, {
     method: 'POST', headers: {
       Authorization: 'Bearer test_' + login, Origin: 'https://example.com',
-      ...(username && { 'X-Cloud-Username': username })
+      ...(username && { 'X-Cloud-Username': username }),
+      ...(run && { 'X-Cloud-Scan': run })
     }
   });
-  return { runtime, send };
+  const read = async login => {
+    const response = await runtime.dispatchFetch('https://example.com/api/cloud/' + login);
+    assert.equal(response.status, 200);
+    return response.json();
+  };
+  return { runtime, send, read };
 }
 
 test('two accounts reuse a public list but see different counts, expired rows refresh and cleanup runs', async t => {
@@ -171,4 +185,119 @@ test('invalid requests and GitHub errors fail without caching or returning upstr
     assert.doesNotMatch(body.error, /private upstream message/);
     if (status === 429) assert.ok(body.retryAt > Date.now());
   }
+});
+
+test('profile links serve the app and distinguish an absent cloud from the bundled example', async t => {
+  const { runtime, read } = setup(t, () => assert.fail('A public read must not contact GitHub'));
+  for (const path of ['/', '/Test-User', '/bravo/']) {
+    const response = await runtime.dispatchFetch('https://example.com' + path);
+    assert.equal(response.status, 200);
+    assert.match(await response.text(), /id="generate"/);
+  }
+  assert.deepEqual(await read('bravo'), { data: null });
+  const demo = await read('Namin');
+  assert.equal(demo.data.user, 'namin');
+  assert.ok(demo.example && demo.data.repos.length);
+  for (const path of ['/api/unknown', '/api/cloud/a/b', '/invalid.name', '/api/cloud/a%2Fb']) {
+    assert.equal((await runtime.dispatchFetch('https://example.com' + path)).status, 404);
+  }
+  assert.equal((await runtime.dispatchFetch('https://example.com/api/cloud/alfa', { method: 'POST' })).status, 405);
+});
+
+test('authenticated pages publish one complete public snapshot, never a partial refresh', async t => {
+  let pages = 0, generation = 1;
+  const { runtime, send, read } = setup(t, url => {
+    if (url.pathname === '/users/bravo') return Response.json({ id: 2, login: 'Bravo', type: 'User' });
+    if (url.pathname === '/users/Bravo/starred') {
+      pages++;
+      const number = Number(url.searchParams.get('page'));
+      const project = repo(number, 'project-' + number, {
+        topics: ['both', 'once-' + number], description: 'version ' + generation
+      });
+      const headers = number === 1 ? { Link: '<https://api.github.com/starred?page=2>; rel="next"' } : {};
+      return Response.json([project, repo(80, 'secret', { private: true })], { headers });
+    }
+    if (url.pathname.endsWith('/contributors')) return Response.json([{ id: 2, contributions: 7 }]);
+    if (url.pathname.startsWith('/repos/Bravo/')) return Response.json(repo(12, 'fork'));
+    return new Response(null, { status: 404 });
+  });
+  const first = await (await send('alfa', 1, 'bravo', 'start')).json();
+  assert.equal(first.saved, false);
+  assert.equal(first.next, 2);
+  assert.ok(first.run);
+  assert.equal((await read('bravo')).data, null);
+  assert.equal((await send('alfa', 3, 'bravo', first.run)).status, 409);
+  assert.equal((await send('alfa', 2, '', first.run)).status, 409);
+  assert.equal((await send('alfa', 2, 'bravo', 'start')).status, 400);
+  const last = await (await send('alfa', 2, 'bravo', first.run)).json();
+  assert.equal(last.saved, true);
+  const retry = await (await send('alfa', 2, 'bravo', first.run)).json();
+  assert.deepEqual(retry.repos, last.repos);
+  assert.equal(retry.saved, true);
+  const published = await read('BRAVO');
+  assert.equal(pages, 2);
+  assert.equal(published.checked, 2);
+  assert.equal(published.data.date, last.date);
+  assert.equal(published.data.user, 'Bravo');
+  assert.deepEqual(published.data.repos.map(r => [r.name, r.topics]), [
+    ['org/project-1', ['both']], ['org/project-2', ['both']]
+  ]);
+  assert.doesNotMatch(JSON.stringify(published), /secret|test_alfa|run|account|source|Bearer/);
+  generation++;
+  const refresh = await (await send('alfa', 1, 'bravo', 'start')).json();
+  assert.notEqual(refresh.run, first.run);
+  assert.deepEqual(await read('bravo'), published);
+  const db = await runtime.getD1Database('CONTRIBUTORS');
+  const rows = await db.prepare('SELECT * FROM cloud_pages').all();
+  assert.doesNotMatch(JSON.stringify(rows.results), /secret|test_alfa|Bearer|omit-this/);
+  await db.prepare('UPDATE cloud_pages SET created = 0').run();
+  await (await runtime.getWorker()).scheduled();
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM cloud_pages').first('n'), 2);
+  assert.deepEqual(await read('bravo'), published);
+  assert.equal((await send('alfa', 2, 'bravo', refresh.run)).status, 409);
+  const next = await (await send('alfa', 1, 'bravo', 'start')).json();
+  await send('alfa', 2, 'bravo', next.run);
+  assert.deepEqual((await read('bravo')).data.repos.map(r => r.description), ['version 2', 'version 2']);
+});
+
+test('a failed publish rolls back the last page and the client can retry it', async t => {
+  const { runtime, send, read } = setup(t, url => {
+    if (url.pathname.endsWith('/starred')) {
+      if (url.searchParams.get('page') === '1') {
+        return Response.json([repo(1, 'first')], { headers: { Link: '<https://api.github.com/starred?page=2>; rel="next"' } });
+      }
+      return Response.json([repo(2, 'second')]);
+    }
+    if (url.pathname.endsWith('/contributors')) return Response.json([{ id: 1, contributions: 9 }]);
+    return new Response(null, { status: 404 });
+  });
+  const first = await (await send('alfa', 1, '', 'start')).json();
+  const db = await runtime.getD1Database('CONTRIBUTORS');
+  await db.prepare("CREATE TRIGGER fail_publish BEFORE INSERT ON clouds BEGIN SELECT RAISE(ABORT, 'unavailable'); END").run();
+  const failed = await (await send('alfa', 2, '', first.run)).json();
+  assert.equal(failed.saveError, true);
+  assert.equal(failed.repos[0].name, 'org/second');
+  assert.equal((await read('alfa')).data, null);
+  assert.equal(await db.prepare('SELECT count(*) AS n FROM cloud_pages').first('n'), 1);
+  await db.prepare('DROP TRIGGER fail_publish').run();
+  assert.ok((await (await send('alfa', 2, '', first.run)).json()).saved);
+  assert.equal((await read('alfa')).data.repos.length, 2);
+});
+
+test('save a completed scan with zero matches, ignore legacy requests and unavailable stars', async t => {
+  let visible = true;
+  const { send, read } = setup(t, url => {
+    if (url.pathname.endsWith('/starred')) return Response.json(visible ? [repo(1, 'public')] : []);
+    return Response.json([{ id: 2, contributions: 7 }]);
+  });
+  await send('alfa');
+  assert.equal((await read('alfa')).data, null);
+  const finished = await (await send('alfa', 1, '', 'start')).json();
+  assert.equal(finished.saved, true);
+  const empty = await read('alfa');
+  assert.equal(empty.checked, 1);
+  assert.deepEqual(empty.data.repos, []);
+  visible = false;
+  assert.equal((await (await send('alfa', 1, '', 'start')).json()).saved, false);
+  assert.deepEqual(await read('alfa'), empty);
 });

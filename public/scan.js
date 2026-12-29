@@ -1,32 +1,23 @@
-// Apply the original singleton filter after all star pages have arrived.
-export function snapshot(user, projects, skipped = 0) {
-  const counts = new Map();
-  for (const repo of projects) {
-    for (const tag of repo.topics) counts.set(tag, (counts.get(tag) || 0) + 1);
-  }
-  const repos = projects.map(({ name, description, language, stars, contributions, topics, source }) => ({
-    name, description, language, stars, contributions,
-    topics: topics.filter(t => source !== 'upstream' || counts.get(t) > 1).sort()
-  }));
-  return { user, date: new Date().toISOString().slice(0, 10), repos, skipped };
-}
+import { snapshot, validUsername } from './snapshot.js';
 
-export async function scan(token, signal, report, username = '') {
+// A retry in this tab can continue from the first unconfirmed page.
+// The checkpoint holds public matches and a Worker-issued run ID, never the token.
+export async function scan(token, signal, report, username = '', checkpoint = {}) {
   const handle = username.trim();
   const target = handle.replace(/^@/, '');
-  const headers = { Authorization: 'Bearer ' + token };
-  if (handle) {
-    if (target.length > 39 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(target)) {
-      throw new Error('Enter a GitHub username like octocat or @octocat.');
-    }
-    headers['X-Cloud-Username'] = target;
+  if (handle && !validUsername(target)) throw new Error('Enter a GitHub username like octocat or @octocat.');
+  if (!checkpoint.page || checkpoint.target !== target.toLowerCase()) {
+    Object.assign(checkpoint, {
+      target: target.toLowerCase(), user: null, run: 'start', page: 1, last: null,
+      checked: 0, hits: 0, skipped: 0, cacheError: false, projects: new Map()
+    });
   }
-  const projects = new Map();
-  let user, last, page = 1, checked = 0, hits = 0, skipped = 0, cacheError = false;
-  while (page) {
+  const headers = { Authorization: 'Bearer ' + token };
+  if (target) headers['X-Cloud-Username'] = target;
+  while (true) {
+    const { user, page, run, projects } = checkpoint;
     const response = await fetch('/api/scan?page=' + page, {
-      method: 'POST',
-      headers,
+      method: 'POST', headers: { ...headers, 'X-Cloud-Scan': run },
       credentials: 'omit', redirect: 'error', cache: 'no-store', signal
     });
     if (!response.headers.get('content-type')?.includes('application/json')) {
@@ -34,24 +25,33 @@ export async function scan(token, signal, report, username = '') {
     }
     const part = await response.json();
     if (!response.ok) {
+      if (response.status === 409) checkpoint.page = 0;
       const suffix = part.retryAt ? ' ' + new Date(part.retryAt).toLocaleTimeString() + '.' : '';
       throw new Error((part.error || 'The scan could not finish.') + suffix);
     }
-    if ((target && part.user.toLowerCase() !== target.toLowerCase()) ||
+    if (!validUsername(part.user) || (target && part.user.toLowerCase() !== target.toLowerCase()) ||
         (user && part.user !== user) || (part.next && part.next !== page + 1)) {
+      checkpoint.page = 0;
       throw new Error('GitHub’s results changed during the scan. Please try again.');
     }
-    user = part.user;
-    last = part.last || last;
-    checked += part.checked;
-    hits += part.hits;
-    skipped += part.skipped;
-    cacheError ||= part.cacheError;
+    if (part.next && (!part.run || part.saveError)) {
+      throw new Error('Could not save page ' + page + '. Please try again.');
+    }
+    const checked = checkpoint.checked + part.checked;
+    const hits = checkpoint.hits + part.hits;
+    const skipped = checkpoint.skipped + part.skipped;
+    const cacheError = checkpoint.cacheError || part.cacheError;
+    const last = part.last || checkpoint.last;
+    if (!part.next) {
+      // Keep the checkpoint unchanged if the final write failed, so we can retry it.
+      const data = snapshot(part.user, [...projects.values(), ...part.repos], skipped, part.date);
+      report({ user: part.user, page, last, checked, hits, found: data.repos.length });
+      return { data, checked, hits, cacheError, saved: Boolean(part.saved) };
+    }
     for (const repo of part.repos) projects.set(repo.id, repo);
-    report({ user, page, last, checked, hits, found: projects.size });
-    page = part.next;
+    Object.assign(checkpoint, { user: part.user, run: part.run, page: part.next, last, checked, hits, skipped, cacheError });
+    report({ user: part.user, page, last, checked, hits, found: projects.size });
   }
-  return { data: snapshot(user, [...projects.values()], skipped), checked, hits, cacheError };
 }
 
 export function standaloneHtml(data, view, css, renderer) {

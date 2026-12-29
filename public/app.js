@@ -1,11 +1,26 @@
 import { mountCloud, preview } from './cloud.js';
 import { scan, standaloneHtml } from './scan.js';
+import { validUsername } from './snapshot.js';
 
 const $ = id => document.getElementById(id);
 const help = $('help');
 const input = $('token');
+const username = $('username');
+const intro = $('lead').textContent;
 const viewer = $('viewer');
 let controller, example, dispose;
+let checkpoint = {};
+
+function updateForm() {
+  const target = username.value.trim().replace(/^@/, '');
+  const path = validUsername(target) ? '/' + target : '';
+  $('lookup').hidden = !path || location.pathname.toLowerCase() === path.toLowerCase();
+  $('lookup').href = path || '/';
+  $('public-path').textContent = path || '/username';
+  $('action').textContent = checkpoint.page > 1 && checkpoint.target === target.toLowerCase()
+    ? 'Resume and publish' : 'Generate and publish';
+}
+username.oninput = updateForm;
 
 async function asset(path) {
   const response = await fetch(path);
@@ -38,6 +53,7 @@ function finishScan() {
   $('scanning').hidden = true;
   $('generate').hidden = false;
   $('example').disabled = !example;
+  updateForm();
 }
 
 if (!window.isSecureContext) {
@@ -64,21 +80,24 @@ $('generate').onsubmit = async event => {
   $('progress-detail').textContent = 'Large star lists may take several minutes.';
   $('cancel').focus({ preventScroll: true });
   try {
-    const result = await scan(token, controller.signal, report, $('username').value);
+    const result = await scan(token, controller.signal, report, username.value, checkpoint);
     token = '';
     if (controller.signal.aborted) return;
-    if (!result.data.repos.length) {
-      const handle = '@' + result.data.user;
-      message(result.checked ? 'No matches in ' + result.checked +
-        ' public starred repositories. GitHub must list ' + handle + ' among the first 30 contributors.' +
-        (result.data.skipped ? ' GitHub could not return data for ' + result.data.skipped + ' of them.' : '') :
-        'No public stars are visible for ' + handle + '. The profile may be private.');
-      return;
+    if (result.saved) {
+      checkpoint = {};
+      profileURL(result.data.user);
     }
-    await show(result.data, result);
+    try {
+      await display(result);
+    } catch (err) {
+      if (!result.saved) throw err;
+      message('Saved at /' + result.data.user + '. Reload this page to open your cloud.');
+    }
   } catch (err) {
-    if (controller.signal.aborted) message('Scan canceled. You can start another scan at any time.');
-    else message(err instanceof TypeError ? 'Connection lost. Please try again.' : err.message);
+    const reason = controller.signal.aborted ? 'Scan canceled.' :
+      err instanceof TypeError ? 'Connection lost. Please try again.' : err.message;
+    message(reason + (checkpoint.page > 1 ? ' Re-enter your token to resume @' + checkpoint.user +
+      ' at page ' + checkpoint.page + ' in this tab.' : ''));
   } finally {
     token = '';
     finishScan();
@@ -87,6 +106,7 @@ $('generate').onsubmit = async event => {
 
 async function download(data, view) {
   const button = $('download');
+  $('download-error')?.remove();
   button.disabled = true;
   try {
     const [css, renderer] = await Promise.all([asset('/cloud.css'), asset('/cloud.js')]);
@@ -98,16 +118,25 @@ async function download(data, view) {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   } catch {
-    $('scan-note').textContent = 'Could not prepare the file. Please try downloading again.';
+    const error = document.createElement('p');
+    error.id = 'download-error';
+    error.textContent = 'Could not prepare the file. Please try downloading again.';
+    $('scan-note').append(error);
   } finally {
     button.disabled = false;
   }
 }
 
-function home() {
+function home(target = '', resume = false) {
   dispose?.();
   dispose = null;
-  $('username').value = '';
+  if (!resume) checkpoint = {};
+  if (location.pathname !== '/') history.pushState(null, '', '/');
+  username.value = target;
+  $('lead').textContent = target ? 'Update @' + target + '’s public cloud with a new scan.' : intro;
+  if (resume) $('lead').textContent = 'Re-enter your token to retry the last page of the scan.';
+  message('');
+  updateForm();
   viewer.replaceChildren();
   viewer.hidden = true;
   $('home').hidden = false;
@@ -116,7 +145,27 @@ function home() {
   if (matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
 }
 
-async function show(data, result) {
+function profileURL(login) {
+  const path = '/' + login;
+  if (location.pathname === path) return;
+  const same = location.pathname.replace(/\/$/, '').toLowerCase() === path.toLowerCase();
+  if (same) history.replaceState(null, '', path);
+  else history.pushState(null, '', path);
+}
+
+async function display(result) {
+  const { data, checked, saved, example } = result;
+  if (!data.repos.length) {
+    const handle = '@' + data.user;
+    if (saved) username.value = data.user;
+    $('lead').textContent = saved ? 'Saved ' + data.date + ' · No matches for ' + handle + '.' : intro;
+    if (!checked) message('No public stars are visible for ' + handle + '. The profile may be private.');
+    else if (checked === data.skipped) message('GitHub could not return contributor data for any of the ' + checked + ' projects. Please retry.');
+    else message('Checked ' + checked + ' public starred repositories. GitHub must list ' + handle +
+      ' among the first 30 contributors for a project to appear.' +
+      (data.skipped ? ' ' + data.skipped + ' unavailable.' : '') + (saved ? '' : ' Could not save this scan.'));
+    return;
+  }
   const view = await asset('/view.html');
   if (controller?.signal.aborted) return;
   // Never serialize the mounted application or its form to make downloads.
@@ -127,25 +176,73 @@ async function show(data, result) {
   header.querySelector('.utilities').insertAdjacentHTML('beforeend',
     '<button id="download" class="primary row" aria-label="Download HTML" title="Download HTML"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Download HTML</span></button>');
   viewer.querySelector('.repo-header').insertAdjacentHTML('beforeend', '<div class="scan-note" id="scan-note" role="status"></div>');
-  const note = result ? [
-    result.checked + ' checked', result.hits + ' cached',
-    result.data.skipped && result.data.skipped + ' unavailable',
-    result.cacheError && 'Cache temporarily limited'
-  ].filter(Boolean).join(' · ') : 'Example cloud · ' + data.date;
-  $('scan-note').textContent = note;
-  $('return').onclick = home;
+  const note = $('scan-note');
+  if (saved) {
+    note.textContent = [
+      (example ? 'Example' : 'Saved') + ' ' + data.date,
+      checked && checked + ' checked', result.hits && result.hits + ' cached',
+      data.skipped && data.skipped + ' unavailable', result.cacheError && 'Cache temporarily limited'
+    ].filter(Boolean).join(' · ');
+    const copy = document.createElement('button');
+    copy.textContent = 'Copy link';
+    copy.onclick = async () => {
+      try {
+        const origin = location.hostname === 'github-contribution-cloud.namin.workers.dev'
+          ? viewer.querySelector('.make-cloud').origin : location.origin;
+        await navigator.clipboard.writeText(origin + '/' + data.user);
+        copy.textContent = 'Copied!';
+      } catch { copy.textContent = 'Copy the address bar URL'; }
+    };
+    note.append(copy);
+  } else {
+    note.classList.add('unsaved');
+    note.textContent = 'Could not save this cloud. Download the HTML before leaving or retry the last page.';
+  }
+  const refresh = document.createElement('button');
+  refresh.textContent = saved ? 'Regenerate' : 'Retry save';
+  refresh.onclick = () => home(saved ? data.user : username.value, !saved);
+  note.append(refresh);
+  $('return').onclick = () => home();
   $('download').onclick = () => download(data, view);
   $('home').hidden = true;
   viewer.hidden = false;
   dispose = mountCloud(data);
   window.scrollTo(0, 0);
-  $('return').focus({ preventScroll: true });
+  if (controller) $('return').focus({ preventScroll: true });
 }
-$('example').onclick = async () => {
+async function openProfile(login) {
+  username.value = login;
+  document.title = 'Contribution Cloud · @' + login;
+  $('lead').textContent = 'Looking for @' + login + '’s cloud…';
+  $('generate').hidden = true;
+  $('privacy').hidden = true;
+  try {
+    const response = await fetch('/api/cloud/' + login, { cache: 'no-store', credentials: 'omit' });
+    if (!response.ok) throw new Error('Cloud lookup failed');
+    const result = await response.json();
+    if (!result.data) {
+      $('lead').textContent = 'No cloud has been saved for @' + login + ' yet. Use your own GitHub token to generate one.';
+      return;
+    }
+    profileURL(result.data.user);
+    await display({ ...result, saved: true });
+  } catch {
+    $('lead').textContent = 'Could not load @' + login + '’s cloud. Reload this page to try again.';
+  } finally {
+    $('generate').hidden = false;
+    $('privacy').hidden = false;
+    updateForm();
+  }
+}
+
+// Back and Forward must reflect the current public page, including a new
+// snapshot published by another browser since the last visit.
+window.addEventListener('popstate', () => location.reload());
+const profile = location.pathname.split('/')[1];
+if (validUsername(profile)) openProfile(profile);
+$('example').onclick = () => {
   input.value = '';
-  message('');
-  try { await show(example); }
-  catch { message('Could not open the example. Please reload.'); }
+  location.assign('/namin');
 };
 asset('/example.json').then(text => {
   example = JSON.parse(text);
