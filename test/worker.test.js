@@ -27,8 +27,11 @@ function setup(t, github) {
     }
   }));
   t.after(() => runtime.dispose());
-  const send = (login = 'alfa', page = 1) => runtime.dispatchFetch('https://example.com/api/scan?page=' + page, {
-    method: 'POST', headers: { Authorization: 'Bearer test_' + login, Origin: 'https://example.com' }
+  const send = (login = 'alfa', page = 1, username = '') => runtime.dispatchFetch('https://example.com/api/scan?page=' + page, {
+    method: 'POST', headers: {
+      Authorization: 'Bearer test_' + login, Origin: 'https://example.com',
+      ...(username && { 'X-Cloud-Username': username })
+    }
   });
   return { runtime, send };
 }
@@ -65,6 +68,54 @@ test('two accounts reuse a public list but see different counts, expired rows re
   await db.prepare('UPDATE contributors SET expires = 1').run();
   await (await runtime.getWorker()).scheduled();
   assert.equal(await db.prepare('SELECT COUNT(*) AS n FROM contributors').first('n'), 0);
+});
+
+test('one token can scan two profiles with separate stars, counts and forks using the same cache', async t => {
+  const shared = repo(10, 'shared', { topics: [] });
+  let calls = 0;
+  const { send } = setup(t, (url, login) => {
+    assert.equal(login, 'alfa');
+    switch (url.pathname) {
+      case '/users/BrAvO': return Response.json({ login: 'bravo', id: 2, type: 'User' });
+      case '/users/alfa/starred': return Response.json([shared]);
+      case '/users/bravo/starred': return Response.json([shared, repo(11, 'extra'), repo(12, 'hidden', { private: true })]);
+      case '/repos/org/shared/contributors':
+        calls++;
+        return Response.json([{ id: 1, contributions: 17 }, { id: 2, contributions: 5 }]);
+      case '/repos/org/extra/contributors': return Response.json([{ id: 2, contributions: 3 }]);
+      case '/repos/alfa/shared': return Response.json(repo(20, 'shared', { topics: ['from-alfa'] }));
+      case '/repos/bravo/shared': return Response.json(repo(21, 'shared', { topics: ['from-bravo'] }));
+      default: return new Response(null, { status: 404 });
+    }
+  });
+  const own = await (await send('alfa')).json();
+  assert.equal(own.user, 'alfa');
+  assert.equal(own.repos[0].contributions, 17);
+  assert.deepEqual(own.repos[0].topics, ['from-alfa']);
+  const other = await (await send('alfa', 1, 'BrAvO')).json();
+  assert.equal(other.user, 'bravo');
+  assert.equal(other.checked, 2);
+  assert.equal(other.hits, 1);
+  assert.deepEqual(other.repos.map(r => [r.name, r.contributions, r.topics]), [
+    ['org/shared', 5, ['from-bravo']], ['org/extra', 3, ['test']]
+  ]);
+  assert.equal(calls, 1);
+  assert.doesNotMatch(JSON.stringify(other), /alfa|hidden/);
+});
+
+test('malformed, unknown and organization logins never fall back to the token owner', async t => {
+  const requests = [];
+  const { send } = setup(t, url => {
+    requests.push(url.pathname);
+    if (url.pathname === '/users/org') return Response.json({ login: 'org', id: 99, type: 'Organization' });
+    return new Response(null, { status: 404 });
+  });
+  for (const bad of ['../alfa', 'name?other', 'a'.repeat(40)]) {
+    assert.equal((await send('alfa', 1, bad)).status, 400);
+  }
+  assert.equal((await send('alfa', 1, 'missing')).status, 404);
+  assert.equal((await send('alfa', 1, 'org')).status, 422);
+  assert.deepEqual(requests, ['/users/missing', '/users/org']);
 });
 
 test('keep nonmatches, empty lists and fork handling separate, skip private and unavailable repositories', async t => {

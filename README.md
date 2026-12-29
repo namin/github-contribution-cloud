@@ -1,8 +1,10 @@
 # Contribution Cloud
 
-Generate an interactive map of your GitHub projects, then download a standalone HTML file. Try the bundled example from [@namin](https://github.com/namin/namin) without a token.
+Generate an interactive map of public projects for yourself or another GitHub user, then download a standalone HTML file. Try the bundled example from [@namin](https://github.com/namin/namin) without a token.
 
-The app follows the selection rule in `gen.py`. It checks your **public starred repositories** and keeps ones where GitHub lists you among the first 30 contributors. This can miss unstarred projects and contributions to large projects. Topics from a public same-name personal fork fill in missing upstream topics. The app filters singletons after collecting all pages. The Languages view uses each repository’s primary language.
+Use **your own token** for either scan. Leave **GitHub username** blank for your account, or enter another person’s username (`octocat` or `@octocat`). The token authorizes GitHub API calls. The selected account supplies the stars, contributor ID and fork topics. A profile with no visible public stars won’t yield a cloud.
+
+The app follows the selection rule in `gen.py`. It checks the selected user’s **public starred repositories** and keeps ones where GitHub lists that user among the first 30 contributors. This can miss unstarred projects and contributions to large projects. Topics from a public same-name personal fork fill in missing upstream topics. The app filters singletons after collecting all pages. The Languages view uses each repository’s primary language.
 
 ## Run locally
 
@@ -13,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-Open the localhost address printed by Wrangler. The example and all automated tests work without GitHub or Cloudflare credentials. Generating your own cloud requires a token and a network connection to GitHub. Use the back arrow to start over. **Download HTML** saves the full interactive snapshot, including public repository descriptions and contribution counts. Anyone who receives the file can read this data.
+Open the localhost address printed by Wrangler. The example and all automated tests work without GitHub or Cloudflare credentials. A new scan requires a token and a network connection to GitHub. Use the back arrow to start over. **Download HTML** saves the full interactive snapshot, including public repository descriptions and contribution counts. Anyone who receives the file can read this data.
 
 ## Token handling
 
@@ -36,7 +38,7 @@ Only `public/` is served as static content. The Worker creates its table and ind
 
 ## Shared cache
 
-Each request processes one page of 20 stars. GitHub identifies the token owner and supplies the current starred repositories on every page. The Worker checks public visibility before reading the cache. It fetches missing contributor lists serially, then writes them as one batch. Each account’s matches and fork topics are resolved separately. Changing users reuses cached results, including lists that did not match the first user.
+Each request processes one page of 20 stars. For each page the Worker looks up the selected username (`GET /users/{username}`) or the token owner (`GET /user`) and fetches that account’s current stars. The Worker checks public visibility before reading the cache. It fetches missing contributor lists serially, then writes them as one batch. Each account’s matches and fork topics are resolved separately. Changing users reuses cached results, including lists that did not match the first user.
 
 D1 stores one row per public repository with its numeric GitHub ID, up to 30 pairs of contributor ID and count, and an expiration time. Entries expire after 24 hours. An hourly trigger removes expired rows in batches of up to 5,000. No token, list of stars, scan history or finished cloud is saved. The demo is an explicit static snapshot.
 

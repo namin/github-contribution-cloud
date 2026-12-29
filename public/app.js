@@ -64,14 +64,15 @@ $('generate').onsubmit = async event => {
   $('progress-detail').textContent = 'Large star lists may take several minutes.';
   $('cancel').focus({ preventScroll: true });
   try {
-    const result = await scan(token, controller.signal, report);
+    const result = await scan(token, controller.signal, report, $('username').value);
     token = '';
     if (controller.signal.aborted) return;
     if (!result.data.repos.length) {
+      const handle = '@' + result.data.user;
       message(result.checked ? 'No matches in ' + result.checked +
-        ' public starred repositories. GitHub must list you among the first 30 contributors.' +
+        ' public starred repositories. GitHub must list ' + handle + ' among the first 30 contributors.' +
         (result.data.skipped ? ' GitHub could not return data for ' + result.data.skipped + ' of them.' : '') :
-        'This account has no visible public stars. Star a public repository you’ve contributed to and try again.');
+        'No public stars are visible for ' + handle + '. The profile may be private.');
       return;
     }
     await show(result.data, result);
@@ -106,6 +107,7 @@ async function download(data, view) {
 function home() {
   dispose?.();
   dispose = null;
+  $('username').value = '';
   viewer.replaceChildren();
   viewer.hidden = true;
   $('home').hidden = false;

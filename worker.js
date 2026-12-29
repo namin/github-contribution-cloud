@@ -118,8 +118,13 @@ function linkPage(links, relation) {
   return null;
 }
 
-async function scanPage(page, get, db) {
-  const { value: { login, id } } = await get('/user');
+async function scanPage(page, username, get, db) {
+  // The token authorizes GitHub requests. The selected profile determines
+  // whose stars, contributor ID and same-name forks belong in the result.
+  const profile = username ? await get('/users/' + segment(username), true) : await get('/user');
+  if (!profile) throw new GitHubError(404, 'GitHub could not find that user. Check the username and try again.');
+  const { login, id, type } = profile.value;
+  if (type === 'Organization') throw new GitHubError(422, 'That account is an organization. Enter a personal GitHub username.');
   if (!login || !Number.isSafeInteger(id)) throw new Error('No account');
   const { value, headers } = await get('/users/' + segment(login) + '/starred?per_page=' + PAGE_SIZE + '&page=' + page);
   // Always recheck visibility on GitHub before reading a shared cache entry.
@@ -138,8 +143,7 @@ async function scanPage(page, get, db) {
     const count = pairs.find(([userId]) => userId === id)?.[1];
     if (!count) continue;
 
-    // Mirror gen.py's same-name lookup and singleton rules. Only the
-    // authenticated user's public fork can supply missing topic labels.
+    // Mirror gen.py's same-name lookup and singleton rules for this profile.
     let topics = repo.topics || [];
     let source = 'direct';
     if (repo.owner.id !== id) {
@@ -192,8 +196,12 @@ export default {
     const auth = request.headers.get('Authorization') || '';
     if (!/^Bearer [A-Za-z0-9._-]{1,512}$/.test(auth)) return json({ error: 'Enter a GitHub personal access token.' }, 401);
 
+    const username = request.headers.get('X-Cloud-Username')?.trim() || '';
+    if (username && (username.length > 39 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(username))) {
+      return json({ error: 'Enter a GitHub username without the profile URL.' }, 400);
+    }
     try {
-      return json(await scanPage(page, githubClient(auth, request.signal), env.CONTRIBUTORS));
+      return json(await scanPage(page, username, githubClient(auth, request.signal), env.CONTRIBUTORS));
     } catch (err) {
       if (err instanceof GitHubError) return json({ error: err.message, retryAt: err.retryAt }, err.status);
       return json({ error: 'Could not reach GitHub. Please try again.' }, 502);
