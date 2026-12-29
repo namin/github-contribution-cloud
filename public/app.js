@@ -8,7 +8,7 @@ const input = $('token');
 const username = $('username');
 const intro = $('lead').textContent;
 const viewer = $('viewer');
-let controller, example, dispose;
+let controller, dispose;
 let checkpoint = {};
 
 function updateForm() {
@@ -52,7 +52,7 @@ function finishScan() {
   controller = null;
   $('scanning').hidden = true;
   $('generate').hidden = false;
-  $('example').disabled = !example;
+  $('example').inert = false;
   updateForm();
 }
 
@@ -74,7 +74,7 @@ $('generate').onsubmit = async event => {
   controller = new AbortController();
   $('generate').hidden = true;
   $('scanning').hidden = false;
-  $('example').disabled = true;
+  $('example').inert = true;
   $('phase').textContent = 'Checking GitHub…';
   $('progress').removeAttribute('value');
   $('progress-detail').textContent = 'Large star lists may take several minutes.';
@@ -140,6 +140,7 @@ function home(target = '', resume = false) {
   viewer.replaceChildren();
   viewer.hidden = true;
   $('home').hidden = false;
+  loadPreview();
   document.title = 'Contribution Cloud';
   window.scrollTo(0, 0);
   if (matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
@@ -210,6 +211,25 @@ async function display(result) {
   window.scrollTo(0, 0);
   if (controller) $('return').focus({ preventScroll: true });
 }
+async function readCloud(login) {
+  const response = await fetch('/api/cloud/' + login, { cache: 'no-store', credentials: 'omit' });
+  if (!response.ok) throw new Error('Cloud lookup failed');
+  return response.json();
+}
+
+async function loadPreview() {
+  const art = $('art');
+  if (art.childElementCount) return;
+  try {
+    const { data } = await readCloud('namin');
+    art.hidden = !data?.repos.some(repo => repo.topics.length);
+    if (!art.hidden) preview(art, data);
+  } catch {
+    // The link to /namin works even while the preview is unavailable.
+    art.hidden = true;
+  }
+}
+
 async function openProfile(login) {
   username.value = login;
   document.title = 'Contribution Cloud · @' + login;
@@ -217,9 +237,7 @@ async function openProfile(login) {
   $('generate').hidden = true;
   $('privacy').hidden = true;
   try {
-    const response = await fetch('/api/cloud/' + login, { cache: 'no-store', credentials: 'omit' });
-    if (!response.ok) throw new Error('Cloud lookup failed');
-    const result = await response.json();
+    const result = await readCloud(login);
     if (!result.data) {
       $('lead').textContent = 'No cloud has been saved for @' + login + ' yet. Use your own GitHub token to generate one.';
       return;
@@ -232,6 +250,7 @@ async function openProfile(login) {
     $('generate').hidden = false;
     $('privacy').hidden = false;
     updateForm();
+    if (!$('home').hidden) loadPreview();
   }
 }
 
@@ -240,12 +259,4 @@ async function openProfile(login) {
 window.addEventListener('popstate', () => location.reload());
 const profile = location.pathname.split('/')[1];
 if (validUsername(profile)) openProfile(profile);
-$('example').onclick = () => {
-  input.value = '';
-  location.assign('/namin');
-};
-asset('/example.json').then(text => {
-  example = JSON.parse(text);
-  preview($('art'), example);
-  $('example').disabled = Boolean(controller);
-}).catch(() => { $('example').hidden = true; });
+else loadPreview();
