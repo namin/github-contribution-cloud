@@ -1,0 +1,1418 @@
+{
+  "user": "namin",
+  "date": "2026-12-29",
+  "repos": [
+    {
+      "name": "midspiral/runoff-lemmascript",
+      "description": "LemmaScript + Quint case study of a ranked-choice (Instant-Runoff Voting) poll app",
+      "language": "TypeScript",
+      "stars": 2,
+      "contributions": 23,
+      "topics": [
+        "case-study",
+        "lemmascript",
+        "quint"
+      ]
+    },
+    {
+      "name": "midspiral/lemmascript-quint",
+      "description": "Bridge LemmaScript proofs and Quint protocol verification: contract emission, mutation testing, and model-based testing",
+      "language": "TypeScript",
+      "stars": 9,
+      "contributions": 30,
+      "topics": []
+    },
+    {
+      "name": "midspiral/pi-lemmascript",
+      "description": "LemmaScript case study of Pi: AI agent toolkit: coding agent CLI, unified LLM API, TUI & web UI libraries, Slack bot, vLLM pods",
+      "language": "TypeScript",
+      "stars": 6,
+      "contributions": 55,
+      "topics": [
+        "case-study",
+        "dafny",
+        "lean",
+        "lemmascript"
+      ]
+    },
+    {
+      "name": "namin/reasonable-reflection",
+      "description": "A Rational Defense of Reasonable Reflection (LICS'26 Keynote)",
+      "language": null,
+      "stars": 11,
+      "contributions": 26,
+      "topics": [
+        "reasonable-reflection"
+      ]
+    },
+    {
+      "name": "metareflection/dafny-re",
+      "description": "regular expressions in Dafny: from semantics to specialized matchers",
+      "language": "Dafny",
+      "stars": 2,
+      "contributions": 19,
+      "topics": []
+    },
+    {
+      "name": "metareflection/elms-koika",
+      "description": "",
+      "language": "C",
+      "stars": 2,
+      "contributions": 2,
+      "topics": []
+    },
+    {
+      "name": "midspiral/henri-lemmascript",
+      "description": "LemmaScript case study of henri: a small, hackable agent CLI, with explicit control via tools, permissions, and hooks",
+      "language": "TypeScript",
+      "stars": 2,
+      "contributions": 33,
+      "topics": [
+        "ai",
+        "ai-agents",
+        "case-study",
+        "cli",
+        "lemmascript",
+        "llm"
+      ]
+    },
+    {
+      "name": "namin/lean-eureka",
+      "description": "EURISKO-inspired reflection, LCF-style trust — a fixed-gate verified discovery system in Lean 4",
+      "language": "Lean",
+      "stars": 2,
+      "contributions": 40,
+      "topics": [
+        "discovery-system",
+        "lean",
+        "reasonable-reflection"
+      ]
+    },
+    {
+      "name": "namin/lean-sage",
+      "description": "a verified reflective tower inspired by Black and CakeML, the mix of grey and green",
+      "language": "Lean",
+      "stars": 1,
+      "contributions": 219,
+      "topics": [
+        "lean",
+        "reasonable-reflection",
+        "reflection"
+      ]
+    },
+    {
+      "name": "metareflection/formal-disco",
+      "description": "A framework for scalable, distributed discovery systems.",
+      "language": "Python",
+      "stars": 15,
+      "contributions": 10,
+      "topics": [
+        "dafny",
+        "discovery-system",
+        "frama-c",
+        "llm",
+        "verification",
+        "verus"
+      ]
+    },
+    {
+      "name": "namin/llm-verifier-interface",
+      "description": "Based on lectures on the LLM-Verifier Interface at the Summer School on Foundations of Programming and Software Systems (FoPSS 2026)",
+      "language": "Python",
+      "stars": 18,
+      "contributions": 52,
+      "topics": [
+        "llm",
+        "verification"
+      ]
+    },
+    {
+      "name": "metareflection/elms",
+      "description": "Equality-guided Lightweight Modular Staging",
+      "language": "Scala",
+      "stars": 6,
+      "contributions": 19,
+      "topics": []
+    },
+    {
+      "name": "midspiral/equality-game-lemmascript",
+      "description": "LemmaScript case study of a game where the goal is to make two sides equal",
+      "language": "Dafny",
+      "stars": 2,
+      "contributions": 20,
+      "topics": [
+        "case-study",
+        "lemmascript"
+      ]
+    },
+    {
+      "name": "metareflection/guardians",
+      "description": "an implementation of the ideas in Erik Meijer's \"Guardians of the Agents: Formal Verification of AI Workflows\" (Communications of the ACM, January 2026)",
+      "language": "Python",
+      "stars": 169,
+      "contributions": 15,
+      "topics": [
+        "llm",
+        "verification"
+      ]
+    },
+    {
+      "name": "CHARM-BDF/charmchat",
+      "description": "chat with biomedical MCPs",
+      "language": "TypeScript",
+      "stars": 3,
+      "contributions": 92,
+      "topics": [
+        "case-study",
+        "lemmascript",
+        "llm",
+        "mcp"
+      ]
+    },
+    {
+      "name": "midspiral/LemmaScript",
+      "description": "verification toolchain for TypeScript (Tech Preview)",
+      "language": "TypeScript",
+      "stars": 284,
+      "contributions": 1473,
+      "topics": [
+        "ai",
+        "dafny",
+        "formal-verification",
+        "lean",
+        "lean4",
+        "lemmascript",
+        "llm",
+        "typescript",
+        "verification"
+      ]
+    },
+    {
+      "name": "midspiral/lemmafit",
+      "description": "Make agents prove that their code is correct.",
+      "language": "JavaScript",
+      "stars": 69,
+      "contributions": 63,
+      "topics": [
+        "ai",
+        "claude-code",
+        "dafny",
+        "llm",
+        "reactjs",
+        "verification"
+      ]
+    },
+    {
+      "name": "metareflection/claimcheck",
+      "description": "Dafny verifies proofs; claimcheck confirms intent.",
+      "language": "JavaScript",
+      "stars": 37,
+      "contributions": 196,
+      "topics": [
+        "dafny",
+        "fact-checking",
+        "llm"
+      ]
+    },
+    {
+      "name": "metareflection/henri",
+      "description": "a small, hackable agent CLI in Python, with explicit control via tools, permissions, and hooks",
+      "language": "Python",
+      "stars": 15,
+      "contributions": 82,
+      "topics": [
+        "ai",
+        "ai-agents",
+        "cli",
+        "llm"
+      ]
+    },
+    {
+      "name": "metareflection/dafny-replay",
+      "description": "Verified kernels, written in Dafny and compiled to JavaScript, for correct-by-construction state in interactive web applications",
+      "language": "TypeScript",
+      "stars": 43,
+      "contributions": 452,
+      "topics": [
+        "dafny",
+        "javascript",
+        "llm",
+        "reactjs",
+        "verification"
+      ]
+    },
+    {
+      "name": "rvs314/faster-clpset-minikanren",
+      "description": "A fast implementation of miniKanren with CLP(Set) constraints, disequality and absento.",
+      "language": "Scheme",
+      "stars": 8,
+      "contributions": 3,
+      "topics": []
+    },
+    {
+      "name": "metareflection/jadeo",
+      "description": "functional/relational reflective tower",
+      "language": "Scheme",
+      "stars": 9,
+      "contributions": 5,
+      "topics": [
+        "minikanren",
+        "reflection",
+        "scheme",
+        "towers"
+      ]
+    },
+    {
+      "name": "namin/argir",
+      "description": "natural language → argument graph → AF semantics → FOL (TPTP)",
+      "language": "Python",
+      "stars": 7,
+      "contributions": 160,
+      "topics": [
+        "argument-debugger",
+        "debate",
+        "first-order-logic",
+        "llm",
+        "logic"
+      ]
+    },
+    {
+      "name": "namin/LeanDisco",
+      "description": "Eurisko-Inspired Discovery System for Lean in Lean",
+      "language": "Lean",
+      "stars": 9,
+      "contributions": 52,
+      "topics": [
+        "ai",
+        "discovery-system",
+        "lean",
+        "metaprogramming",
+        "proofsketcher"
+      ]
+    },
+    {
+      "name": "namin/metaprogramming",
+      "description": "Course on Metaprogramming",
+      "language": "Scala",
+      "stars": 80,
+      "contributions": 140,
+      "topics": [
+        "lean",
+        "logic-programming",
+        "metaprogramming",
+        "prolog",
+        "reflection",
+        "scala",
+        "scheme",
+        "tutorial"
+      ]
+    },
+    {
+      "name": "webyrd/midoriKanren",
+      "description": "Relational interpeter combining miniKanren-in-miniKanren and Scheme-in-miniKanren",
+      "language": "Scheme",
+      "stars": 22,
+      "contributions": 1,
+      "topics": []
+    },
+    {
+      "name": "namin/dafny-sketcher",
+      "description": "piggybacking on the Dafny language implementation to explore interactive semi-automated verified program synthesis, combining LLMs and symbolic reasoning",
+      "language": "Dafny",
+      "stars": 19,
+      "contributions": 426,
+      "topics": [
+        "dafny",
+        "llm",
+        "mcp",
+        "monte-carlo-tree-search",
+        "proofsketcher",
+        "verification"
+      ]
+    },
+    {
+      "name": "namin/holey",
+      "description": "Python library for program synthesis and symbolic execution combining constraint solving and LLMs",
+      "language": "Python",
+      "stars": 39,
+      "contributions": 521,
+      "topics": [
+        "ai",
+        "constraints",
+        "generative-programming",
+        "llm",
+        "python",
+        "smt",
+        "synthesis"
+      ]
+    },
+    {
+      "name": "namin/lms-koika",
+      "description": "Collapsing Towers for Side-Channel Security",
+      "language": "C",
+      "stars": 6,
+      "contributions": 127,
+      "topics": [
+        "collapsing-towers",
+        "generative-programming",
+        "multi-stage-programming",
+        "scala",
+        "towers",
+        "verification"
+      ]
+    },
+    {
+      "name": "metareflection/dafny-annotator",
+      "description": "AI-assisted verification of Dafny Programs",
+      "language": "Python",
+      "stars": 23,
+      "contributions": 31,
+      "topics": [
+        "ai",
+        "dafny",
+        "llm",
+        "synthesis",
+        "verification"
+      ]
+    },
+    {
+      "name": "akravc/persimmon",
+      "description": "",
+      "language": "Scala",
+      "stars": 3,
+      "contributions": 29,
+      "topics": []
+    },
+    {
+      "name": "prefect-archive/ControlFlow",
+      "description": "🦾 Take control of your AI agents",
+      "language": "Python",
+      "stars": 1383,
+      "contributions": 2,
+      "topics": [
+        "ai",
+        "llm"
+      ]
+    },
+    {
+      "name": "WecoAI/aideml",
+      "description": "AIDE: an LLM agent for machine learning engineering - the research Weco grew out of. Referenced in OpenAI MLE-bench.",
+      "language": "Python",
+      "stars": 1672,
+      "contributions": 2,
+      "topics": [
+        "ai",
+        "ai-agents",
+        "data-science",
+        "llm",
+        "machine-learning"
+      ]
+    },
+    {
+      "name": "gpoesia/minimo",
+      "description": "Learning Formal Mathematics from Intrinsic Motivation ",
+      "language": "Rust",
+      "stars": 38,
+      "contributions": 2,
+      "topics": []
+    },
+    {
+      "name": "namin/eurisclo",
+      "description": "Common Lisp port of Doug Lenat's EURISKO",
+      "language": "Common Lisp",
+      "stars": 7,
+      "contributions": 144,
+      "topics": [
+        "ai",
+        "common-lisp",
+        "discovery-system",
+        "paper-implementations",
+        "reasoning"
+      ]
+    },
+    {
+      "name": "FloridSleeves/LLMDebugger",
+      "description": "LDB: A Large Language Model Debugger via Verifying Runtime Execution Step by Step (ACL'24)",
+      "language": "Python",
+      "stars": 586,
+      "contributions": 1,
+      "topics": [
+        "llm"
+      ]
+    },
+    {
+      "name": "OoriData/Toolio",
+      "description": "GenAI & agent toolkit for Apple Silicon Mac, implementing JSON schema-steered structured output (3SO) and tool-calling in Python. For more on 3SO: https://huggingface.co/blog/ucheog/llm-power-steering",
+      "language": "Python",
+      "stars": 140,
+      "contributions": 1,
+      "topics": [
+        "ai",
+        "llm"
+      ]
+    },
+    {
+      "name": "alishobeiri/thread-notebook",
+      "description": "AI-powered Jupyter Notebook. Use AI to generate and edit code cells, automatically fix errors, and chat with your data",
+      "language": "JavaScript",
+      "stars": 1104,
+      "contributions": 1,
+      "topics": [
+        "ai",
+        "analysis",
+        "analytics",
+        "data-science",
+        "jupyter",
+        "jupyter-notebook",
+        "jupyter-notebooks",
+        "jupyterhub",
+        "jupyterlab",
+        "ollama",
+        "python",
+        "react",
+        "reactjs"
+      ]
+    },
+    {
+      "name": "otriscon/llm-structured-output",
+      "description": "",
+      "language": "Python",
+      "stars": 93,
+      "contributions": 1,
+      "topics": []
+    },
+    {
+      "name": "namin/lambda-calculus",
+      "description": "",
+      "language": "OCaml",
+      "stars": 11,
+      "contributions": 43,
+      "topics": [
+        "logic",
+        "meta"
+      ]
+    },
+    {
+      "name": "metareflection/synthesis-scheme",
+      "description": "explorations of Scheme synthesis in Scheme",
+      "language": "Scheme",
+      "stars": 9,
+      "contributions": 88,
+      "topics": [
+        "a-star-search",
+        "monte-carlo-tree-search",
+        "scheme",
+        "synthesis"
+      ]
+    },
+    {
+      "name": "metareflection/llm-mysteries",
+      "description": "LLMs to reason about whodunit mysteries",
+      "language": "Python",
+      "stars": 7,
+      "contributions": 182,
+      "topics": [
+        "ai",
+        "llm",
+        "truth-maintenance"
+      ]
+    },
+    {
+      "name": "BaranziniLab/KG_RAG",
+      "description": "Empower Large Language Models (LLM) using Knowledge Graph based Retrieval-Augmented Generation (KG-RAG) for knowledge intensive tasks",
+      "language": "Jupyter Notebook",
+      "stars": 952,
+      "contributions": 4,
+      "topics": [
+        "llm"
+      ]
+    },
+    {
+      "name": "namin/io-chatgpt.livecode.ch",
+      "description": "a ChatGPT plugin to interact with io.livecode.ch, which can be used as a template to create custom ChatGPT plugins and GPT actions",
+      "language": "Python",
+      "stars": 1,
+      "contributions": 31,
+      "topics": [
+        "chatgpt"
+      ]
+    },
+    {
+      "name": "namin/llm-verified-with-monte-carlo-tree-search",
+      "description": "LLM verified with Monte Carlo Tree Search",
+      "language": "Jupyter Notebook",
+      "stars": 297,
+      "contributions": 715,
+      "topics": [
+        "ai",
+        "coq",
+        "dafny",
+        "lean",
+        "llm",
+        "monte-carlo-tree-search",
+        "synthesis",
+        "verification"
+      ]
+    },
+    {
+      "name": "ImparaAI/monte-carlo-tree-search",
+      "description": "Library for running a Monte Carlo tree search, either traditionally or with expert policies",
+      "language": "Python",
+      "stars": 134,
+      "contributions": 3,
+      "topics": []
+    },
+    {
+      "name": "zaxtax/probKanren",
+      "description": "probKanren paper and implementation",
+      "language": "Scheme",
+      "stars": 5,
+      "contributions": 4,
+      "topics": []
+    },
+    {
+      "name": "namin/lisp-variations",
+      "description": "variations on lisp, exploring reflection",
+      "language": "Scala",
+      "stars": 12,
+      "contributions": 99,
+      "topics": [
+        "lisp",
+        "meta",
+        "reflection",
+        "scala",
+        "scheme"
+      ]
+    },
+    {
+      "name": "namin/relaxed-machines",
+      "description": "program synthesis with neuro-symbolic differentiable interpreters",
+      "language": "Python",
+      "stars": 17,
+      "contributions": 252,
+      "topics": [
+        "differentiable-programming",
+        "interpreters",
+        "jax",
+        "neuro-symbolic",
+        "paper-implementations",
+        "synthesis"
+      ]
+    },
+    {
+      "name": "namin/simple-tracing-jit",
+      "description": "A simple interpreter featuring a tracing JIT",
+      "language": "Python",
+      "stars": 6,
+      "contributions": 78,
+      "topics": [
+        "jit",
+        "paper-implementations",
+        "reflection"
+      ]
+    },
+    {
+      "name": "namin/feel2",
+      "description": "Feeling Wheel 2.0: analyze your mood",
+      "language": "TypeScript",
+      "stars": 6,
+      "contributions": 49,
+      "topics": []
+    },
+    {
+      "name": "namin/feel",
+      "description": "Feel Wheel: analyze your mood",
+      "language": "JavaScript",
+      "stars": 5,
+      "contributions": 29,
+      "topics": []
+    },
+    {
+      "name": "IBM-Labs/LNN",
+      "description": "A `Neural = Symbolic` framework for sound and complete weighted real-value logic",
+      "language": "Python",
+      "stars": 337,
+      "contributions": 1,
+      "topics": [
+        "logic",
+        "machine-learning",
+        "reasoning"
+      ]
+    },
+    {
+      "name": "japoorv/biohacker-medikanren",
+      "description": "Integration of BMS with medikanren",
+      "language": "Racket",
+      "stars": 3,
+      "contributions": 1,
+      "topics": []
+    },
+    {
+      "name": "mit-plv/koika",
+      "description": "A core language for rule-based hardware design 🦑",
+      "language": "Rocq Prover",
+      "stars": 195,
+      "contributions": 1,
+      "topics": [
+        "coq"
+      ]
+    },
+    {
+      "name": "michaelballantyne/faster-minikanren",
+      "description": "A fast implementation of miniKanren with disequality and absento, compatible with Racket, Chez, and Guile.",
+      "language": "Scheme",
+      "stars": 172,
+      "contributions": 1,
+      "topics": []
+    },
+    {
+      "name": "namin/reflective-towers",
+      "description": "software archaeology of reflective towers of interpreters",
+      "language": "HTML",
+      "stars": 18,
+      "contributions": 90,
+      "topics": [
+        "paper-implementations",
+        "reflection",
+        "towers"
+      ]
+    },
+    {
+      "name": "namin/blond",
+      "description": "the reflective tower Blond by Olivier Danvy & Karoline Malmkjær",
+      "language": "Scheme",
+      "stars": 16,
+      "contributions": 33,
+      "topics": [
+        "paper-implementations",
+        "reflection",
+        "scheme",
+        "towers"
+      ]
+    },
+    {
+      "name": "namin/brown",
+      "description": "the reflective language(s) Brown by Dan Friedman and Mitch Wand ",
+      "language": "Scheme",
+      "stars": 9,
+      "contributions": 18,
+      "topics": [
+        "paper-implementations",
+        "reflection",
+        "scheme",
+        "towers"
+      ]
+    },
+    {
+      "name": "TiarkRompf/collapsing-towers",
+      "description": "Collapsing Towers of Interpreters",
+      "language": "Rocq Prover",
+      "stars": 97,
+      "contributions": 310,
+      "topics": [
+        "collapsing-towers",
+        "generative-programming",
+        "metaprogramming",
+        "reflection",
+        "scala",
+        "scheme",
+        "towers"
+      ]
+    },
+    {
+      "name": "namin/hallucinations",
+      "description": "Original Code for Engineered Robustness by Controlled Hallucination (AAAI 2008) by Beal and Sussman",
+      "language": "C",
+      "stars": 5,
+      "contributions": 18,
+      "topics": [
+        "ai",
+        "common-lisp",
+        "paper-implementations"
+      ]
+    },
+    {
+      "name": "GrammaTech/cl-smt-lib",
+      "description": "Common Lisp package providing an SMT object supporting SMT-LIB communication over input and output streams",
+      "language": "Common Lisp",
+      "stars": 23,
+      "contributions": 4,
+      "topics": []
+    },
+    {
+      "name": "namin/biohacker",
+      "description": "debugging biological networks to reach coherence, completeness and consistency",
+      "language": "Common Lisp",
+      "stars": 50,
+      "contributions": 454,
+      "topics": [
+        "ai",
+        "common-lisp",
+        "expert-system",
+        "metabolic-network",
+        "ncats-translator",
+        "reasoning",
+        "truth-maintenance"
+      ]
+    },
+    {
+      "name": "MetaRocq/metarocq",
+      "description": "Metaprogramming, verified meta-theory and implementation of Rocq in Rocq",
+      "language": "Rocq Prover",
+      "stars": 581,
+      "contributions": 2,
+      "topics": [
+        "coq",
+        "coq-formalization",
+        "metaprogramming",
+        "rocq"
+      ]
+    },
+    {
+      "name": "norvig/paip-lisp",
+      "description": "Lisp code for the textbook \"Paradigms of Artificial Intelligence Programming\"",
+      "language": "Common Lisp",
+      "stars": 7548,
+      "contributions": 4,
+      "topics": []
+    },
+    {
+      "name": "TiarkRompf/lms-clean",
+      "description": "",
+      "language": "Scala",
+      "stars": 56,
+      "contributions": 1,
+      "topics": []
+    },
+    {
+      "name": "webyrd/mediKanren",
+      "description": "Proof-of-concept for reasoning over the SemMedDB knowledge base, using miniKanren + heuristics + indexing.",
+      "language": "Racket",
+      "stars": 339,
+      "contributions": 114,
+      "topics": [
+        "minikanren",
+        "ncats-translator",
+        "racket"
+      ]
+    },
+    {
+      "name": "namin/GETFOL",
+      "description": "FOL Software Archaeology",
+      "language": "Common Lisp",
+      "stars": 8,
+      "contributions": 179,
+      "topics": [
+        "ai",
+        "common-lisp",
+        "logic-programming",
+        "meta-reasoning",
+        "paper-implementations",
+        "reasoning",
+        "reflection"
+      ]
+    },
+    {
+      "name": "namin/rop",
+      "description": "reflection-oriented programming",
+      "language": "Scheme",
+      "stars": 15,
+      "contributions": 12,
+      "topics": [
+        "oop",
+        "reflection",
+        "scheme"
+      ]
+    },
+    {
+      "name": "namin/refl-instr",
+      "description": "reflective architectures that instrument and reify the computation steps",
+      "language": "Scheme",
+      "stars": 6,
+      "contributions": 44,
+      "topics": [
+        "reflection",
+        "scheme"
+      ]
+    },
+    {
+      "name": "namin/Communication-Bootstrapping-v1",
+      "description": "appendix of Jake Beal's master thesis (2002)",
+      "language": "Scheme",
+      "stars": 6,
+      "contributions": 41,
+      "topics": [
+        "ai",
+        "communication-bootstrapping",
+        "paper-implementations",
+        "python",
+        "scheme"
+      ]
+    },
+    {
+      "name": "amaurremi/dot-calculus",
+      "description": "Adding extensions to DOT calculus",
+      "language": "HTML",
+      "stars": 24,
+      "contributions": 176,
+      "topics": []
+    },
+    {
+      "name": "npe9/aop",
+      "description": "Art of Prolog Code",
+      "language": "Prolog",
+      "stars": 42,
+      "contributions": 3,
+      "topics": []
+    },
+    {
+      "name": "harc/relax-overveld",
+      "description": "This is a library for \"Overveld-style\" constraint relaxation.",
+      "language": "TypeScript",
+      "stars": 70,
+      "contributions": 1,
+      "topics": []
+    },
+    {
+      "name": "namin/pink",
+      "description": "Collapsing Towers of Interpreters (in Scheme)",
+      "language": "Scheme",
+      "stars": 63,
+      "contributions": 39,
+      "topics": [
+        "collapsing-towers",
+        "generative-programming",
+        "metaprogramming",
+        "scheme",
+        "towers"
+      ]
+    },
+    {
+      "name": "namin/clpsmt-miniKanren",
+      "description": "CLP(SMT) on top of miniKanren",
+      "language": "Scheme",
+      "stars": 39,
+      "contributions": 236,
+      "topics": [
+        "constraints",
+        "logic-programming",
+        "minikanren",
+        "scheme",
+        "smt"
+      ]
+    },
+    {
+      "name": "namin/steps",
+      "description": "open, extensible composition models",
+      "language": "Clojure",
+      "stars": 8,
+      "contributions": 22,
+      "topics": [
+        "clojure",
+        "paper-implementations"
+      ]
+    },
+    {
+      "name": "namin/staged-miniKanren",
+      "description": "multi-stage relational programming for staged relational interpreters: running with holes, faster",
+      "language": "Racket",
+      "stars": 144,
+      "contributions": 749,
+      "topics": [
+        "generative-programming",
+        "minikanren",
+        "multi-stage-programming",
+        "racket",
+        "scheme"
+      ]
+    },
+    {
+      "name": "Ghadjeres/DeepBach",
+      "description": "code accompanying \"DeepBach: a Steerable Model for Bach Chorales Generation\" paper",
+      "language": "Python",
+      "stars": 520,
+      "contributions": 4,
+      "topics": []
+    },
+    {
+      "name": "namin/unsound",
+      "description": "Artifact for OOPSLA'16 Paper on Unsoundness of Java and Scala",
+      "language": "HTML",
+      "stars": 77,
+      "contributions": 43,
+      "topics": [
+        "java",
+        "meta-theory",
+        "oop",
+        "scala",
+        "unsound"
+      ]
+    },
+    {
+      "name": "webyrd/Barliman",
+      "description": "Prototype smart text editor",
+      "language": "Scheme",
+      "stars": 1086,
+      "contributions": 6,
+      "topics": []
+    },
+    {
+      "name": "namin/lms-verify",
+      "description": "generative programming & verification",
+      "language": "C",
+      "stars": 34,
+      "contributions": 580,
+      "topics": [
+        "c",
+        "frama-c",
+        "generative-programming",
+        "multi-stage-programming",
+        "scala",
+        "verification"
+      ]
+    },
+    {
+      "name": "scala-lms/tutorials",
+      "description": "Tutorials on Lightweight Modular Staging",
+      "language": "Scala",
+      "stars": 122,
+      "contributions": 309,
+      "topics": [
+        "c",
+        "generative-programming",
+        "multi-stage-programming",
+        "scala",
+        "tutorial"
+      ]
+    },
+    {
+      "name": "namin/purple",
+      "description": "purple: compiling a reflective language",
+      "language": "Scala",
+      "stars": 34,
+      "contributions": 278,
+      "topics": [
+        "collapsing-towers",
+        "generative-programming",
+        "reflection",
+        "scala",
+        "scheme",
+        "towers"
+      ]
+    },
+    {
+      "name": "dvanhorn/redex-aam-tutorial",
+      "description": "An Introduction to Redex with Abstracting Abstract Machines",
+      "language": "Racket",
+      "stars": 105,
+      "contributions": 10,
+      "topics": []
+    },
+    {
+      "name": "samuelgruetter/dot-calculus",
+      "description": "Formalization of the Dependent Object Types (DOT) calculus",
+      "language": "Coq",
+      "stars": 67,
+      "contributions": 323,
+      "topics": []
+    },
+    {
+      "name": "readevalprintlove/black",
+      "description": "Kenichi Asai's reflective programming language Black",
+      "language": "Scheme",
+      "stars": 200,
+      "contributions": 19,
+      "topics": [
+        "paper-implementations",
+        "reflection",
+        "scheme",
+        "towers"
+      ]
+    },
+    {
+      "name": "pycket/pycket",
+      "description": "A self-hosting Racket on RPython meta-tracing JIT back-end.",
+      "language": "Python",
+      "stars": 278,
+      "contributions": 1,
+      "topics": [
+        "racket"
+      ]
+    },
+    {
+      "name": "josephwilk/musical-creativity",
+      "description": "Models of Musical Creativity (in Clojure)",
+      "language": "Clojure",
+      "stars": 133,
+      "contributions": 9,
+      "topics": [
+        "ai",
+        "music"
+      ]
+    },
+    {
+      "name": "vtpittet/ScalaMusicGeneration",
+      "description": "This project aim to developp support for music generation in Scala",
+      "language": "Scala",
+      "stars": 7,
+      "contributions": 7,
+      "topics": []
+    },
+    {
+      "name": "namin/io.livecode.ch",
+      "description": "interactive programming tutorials, powered by Github and Docker",
+      "language": "HTML",
+      "stars": 144,
+      "contributions": 160,
+      "topics": [
+        "docker",
+        "github",
+        "interactive",
+        "tutorial"
+      ]
+    },
+    {
+      "name": "webyrd/webmk",
+      "description": "miniKanren for interactive tutorials on the web",
+      "language": "Scheme",
+      "stars": 34,
+      "contributions": 16,
+      "topics": []
+    },
+    {
+      "name": "sergeche/codemirror-movie",
+      "description": "A plugin for CodeMirror for code demos",
+      "language": "TypeScript",
+      "stars": 281,
+      "contributions": 1,
+      "topics": []
+    },
+    {
+      "name": "nature-of-code/The-Nature-of-Code-archive",
+      "description": "The very first build system for The Nature of Code",
+      "language": "JavaScript",
+      "stars": 925,
+      "contributions": 3,
+      "topics": []
+    },
+    {
+      "name": "namin/grk2clj",
+      "description": "From Greek to Clojure, Clojure/conj 2013",
+      "language": "TeX",
+      "stars": 16,
+      "contributions": 17,
+      "topics": [
+        "clojure",
+        "meta-theory",
+        "talk"
+      ]
+    },
+    {
+      "name": "TiarkRompf/minidot",
+      "description": "Dependent Object Types (DOT), bottom up",
+      "language": "Coq",
+      "stars": 91,
+      "contributions": 2153,
+      "topics": []
+    },
+    {
+      "name": "standardml/twelf",
+      "description": "The Twelf Programming Language",
+      "language": "Standard ML",
+      "stars": 164,
+      "contributions": 2,
+      "topics": []
+    },
+    {
+      "name": "namin/lambdajam",
+      "description": "Workshop on Program Transformations",
+      "language": "Scheme",
+      "stars": 26,
+      "contributions": 88,
+      "topics": [
+        "program-transformations",
+        "scheme",
+        "workshop"
+      ]
+    },
+    {
+      "name": "adriaanm/scala-virtualized-tutorial",
+      "description": "Tutorial programs that illustrate how to use scala-virtualized",
+      "language": "Scala",
+      "stars": 23,
+      "contributions": 5,
+      "topics": []
+    },
+    {
+      "name": "ctford/leipzig",
+      "description": "A music composition library for Clojure and Clojurescript.",
+      "language": "Clojure",
+      "stars": 466,
+      "contributions": 2,
+      "topics": []
+    },
+    {
+      "name": "eholk/elegant-weapons",
+      "description": "An R6RS framework for creating compilers that target C.",
+      "language": "Scheme",
+      "stars": 114,
+      "contributions": 1,
+      "topics": []
+    },
+    {
+      "name": "namin/clpset-miniKanren",
+      "description": "CLP(Set) in miniKanren",
+      "language": "Scheme",
+      "stars": 24,
+      "contributions": 73,
+      "topics": [
+        "constraints",
+        "logic-programming",
+        "minikanren",
+        "paper-implementations",
+        "prolog",
+        "scheme"
+      ]
+    },
+    {
+      "name": "namin/minikanren-confo",
+      "description": "core.logic.nominal at the minikanren confo 2013",
+      "language": "Clojure",
+      "stars": 18,
+      "contributions": 55,
+      "topics": [
+        "binders",
+        "clojure",
+        "minikanren",
+        "paper-implementations"
+      ]
+    },
+    {
+      "name": "webyrd/relational-cesk",
+      "description": "Relational implementation of the CESK machine",
+      "language": "Scheme",
+      "stars": 21,
+      "contributions": 26,
+      "topics": []
+    },
+    {
+      "name": "webyrd/2012-scheme-workshop-quines-paper-code",
+      "description": "Code from the 2012 Scheme Workshop paper by Byrd, Holk, and Friedman, \"miniKanren, Live and Untagged: Quine Generation via Relational Interpreters.\"",
+      "language": "HTML",
+      "stars": 15,
+      "contributions": 8,
+      "topics": []
+    },
+    {
+      "name": "webyrd/relational-parsing-with-derivatives",
+      "description": "Relational version of parsing with derivatives code",
+      "language": "Scheme",
+      "stars": 43,
+      "contributions": 1,
+      "topics": []
+    },
+    {
+      "name": "namin/logically",
+      "description": "explorations in core.logic",
+      "language": "Clojure",
+      "stars": 119,
+      "contributions": 115,
+      "topics": [
+        "abstract-interpretation",
+        "binders",
+        "clojure",
+        "logic-programming",
+        "metaprogramming",
+        "paper-implementations",
+        "prolog"
+      ]
+    },
+    {
+      "name": "namin/leanTAP",
+      "description": "A Declarative Theorem Prover for First-Order Classical Logic",
+      "language": "Scheme",
+      "stars": 32,
+      "contributions": 21,
+      "topics": [
+        "clojure",
+        "minikanren",
+        "scheme",
+        "theorem-prover"
+      ]
+    },
+    {
+      "name": "namin/core.logic",
+      "description": "",
+      "language": "Clojure",
+      "stars": 3,
+      "contributions": 24,
+      "topics": [
+        "binders",
+        "clojure",
+        "logic-programming"
+      ]
+    },
+    {
+      "name": "namin/TAPL-in-miniKanren-cKanren-core.logic",
+      "description": "Translation of Pierce's 'Types and Programming Languages' into miniKanren/core.logic",
+      "language": "Clojure",
+      "stars": 14,
+      "contributions": 106,
+      "topics": []
+    },
+    {
+      "name": "namin/dafny-sandbox",
+      "description": "Dafny for Metatheory of Programming Languages",
+      "language": "Dafny",
+      "stars": 29,
+      "contributions": 174,
+      "topics": [
+        "binders",
+        "coq",
+        "dafny",
+        "meta-theory",
+        "talk"
+      ]
+    },
+    {
+      "name": "namin/MusicalBubbles",
+      "description": "",
+      "language": "Java",
+      "stars": 4,
+      "contributions": 35,
+      "topics": []
+    },
+    {
+      "name": "namin/lms-regexp",
+      "description": "",
+      "language": "Scala",
+      "stars": 4,
+      "contributions": 90,
+      "topics": []
+    },
+    {
+      "name": "overtone/emacs-live",
+      "description": "M-x start-hacking",
+      "language": "Emacs Lisp",
+      "stars": 1542,
+      "contributions": 4,
+      "topics": []
+    },
+    {
+      "name": "namin/sav",
+      "description": "Course Project in Synthesis, Analysis and Verification in Scala",
+      "language": "Scala",
+      "stars": 6,
+      "contributions": 67,
+      "topics": []
+    },
+    {
+      "name": "namin/scala",
+      "description": "The Scala programming language",
+      "language": "Scala",
+      "stars": 10,
+      "contributions": 55,
+      "topics": []
+    },
+    {
+      "name": "namin/dot",
+      "description": "formalization of the Dependent Object Types (DOT) calculus",
+      "language": null,
+      "stars": 164,
+      "contributions": 935,
+      "topics": [
+        "coq",
+        "dafny",
+        "meta-theory",
+        "oop",
+        "plt-redex",
+        "twelf"
+      ]
+    },
+    {
+      "name": "namin/inc",
+      "description": "an incremental approach to compiler construction",
+      "language": "Scheme",
+      "stars": 980,
+      "contributions": 174,
+      "topics": [
+        "c",
+        "compiler",
+        "compiler-construction",
+        "paper-implementations",
+        "scheme",
+        "x86"
+      ]
+    },
+    {
+      "name": "commoncrawl/commoncrawl",
+      "description": "Common Crawl support library to access 2008-2012 crawl archives (ARC files)",
+      "language": "C++",
+      "stars": 507,
+      "contributions": 1,
+      "topics": []
+    },
+    {
+      "name": "scalastyle/scalastyle",
+      "description": "scalastyle",
+      "language": "Scala",
+      "stars": 672,
+      "contributions": 8,
+      "topics": [
+        "scala"
+      ]
+    },
+    {
+      "name": "clojure/core.logic",
+      "description": "A logic programming library for Clojure & ClojureScript",
+      "language": "Clojure",
+      "stars": 1507,
+      "contributions": 25,
+      "topics": [
+        "binders",
+        "clojure",
+        "logic-programming"
+      ]
+    },
+    {
+      "name": "overtone/overtone",
+      "description": "Collaborative Programmable Music ",
+      "language": "Clojure",
+      "stars": 6248,
+      "contributions": 27,
+      "topics": [
+        "music"
+      ]
+    },
+    {
+      "name": "TiarkRompf/virtualization-lms-core",
+      "description": "A Framework for Runtime Code Generation and Compiled DSLs",
+      "language": "Scala",
+      "stars": 336,
+      "contributions": 37,
+      "topics": []
+    },
+    {
+      "name": "namin/metasolfeggio",
+      "description": "computer-aided harmony and counterpoint",
+      "language": "Clojure",
+      "stars": 45,
+      "contributions": 125,
+      "topics": [
+        "clojure",
+        "composition",
+        "harmony",
+        "music",
+        "overtone"
+      ]
+    },
+    {
+      "name": "darius/halp",
+      "description": "Run programs in the Emacs buffer holding their source, seeing their output inline, interactively.",
+      "language": "Python",
+      "stars": 93,
+      "contributions": 6,
+      "topics": []
+    }
+  ]
+}

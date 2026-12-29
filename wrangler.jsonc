@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "github-contribution-cloud",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "CONTRIBUTORS",
+      "database_name": "github-contribution-cloud-cache",
+      "database_id": "a78c5f55-b1b5-4b35-92bb-9177135e3593"
+    }
+  ],
+  "triggers": { "crons": ["17 * * * *"] },
+  "observability": { "enabled": false }
+}
