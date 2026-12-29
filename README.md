@@ -55,3 +55,7 @@ Published snapshots last until replaced. Hourly cleanup removes expired contribu
 ## Verify
 
 `npm test` runs Node tests and the Worker in a local Miniflare runtime with real D1 SQL and simulated GitHub responses. It covers profile routes, publication, interrupted scans, retries, rollback, cross-account reuse, expiry, visibility checks, pagination, fork topics and the offline export. `npm run check` also runs a Wrangler deployment dry run.
+
+## License
+
+[MIT](LICENSE) © 2026 Nada Amin
