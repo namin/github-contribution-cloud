@@ -106,6 +106,14 @@ select { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100% }
 #field.zoomed { cursor: grab; touch-action: none }
 #field.dragging, #field.dragging button { cursor: grabbing }
 #bubbles { position: absolute; inset: 0 }
+#bubbles, #art { isolation: isolate }
+.disk {
+  position: absolute; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at 28% 15%, var(--light), var(--color) 94%);
+  pointer-events: none; opacity: .74; mix-blend-mode: multiply; transition: opacity .18s;
+}
+.dark .disk { opacity: .92 }
+.disk.dim:not(.hovered) { opacity: .16 }
 .bubble {
   display: flex; position: absolute; flex-direction: column; align-items: center; justify-content: center;
   border-radius: 50%; transform: translate(-50%, -50%); aspect-ratio: 1; white-space: pre;
@@ -114,12 +122,16 @@ select { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100% }
   transition: opacity .18s, box-shadow .16s;
 }
 .bubble > * { pointer-events: none }
+.bubble.topic { background: transparent; box-shadow: inset 0 0 0 1.5px #ffffffcb; z-index: 1 }
+.dark .bubble.topic { box-shadow: inset 0 0 0 1.5px #17162580 }
+.topic > * { transform: var(--shift) }
 .value { font-size: .64em; line-height: 1.1; margin-top: .32em; font-weight: 500; letter-spacing: -.012em; opacity: .76; font-variant-numeric: tabular-nums }
-.bubble:hover, .bubble:focus-visible, .bubble[aria-pressed=true] { z-index: 2; box-shadow: 0 0 0 2px var(--field), 0 0 0 4px var(--ink); outline: none }
+.bubble:is(:hover, .hovered, :focus-visible, [aria-pressed=true]) { z-index: 2; box-shadow: 0 0 0 2px var(--field), 0 0 0 4px var(--ink); outline: none }
+.bubble.topic:is(:hover, .hovered, :focus-visible, [aria-pressed=true]) { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px var(--field) }
 .bubble.subtle { opacity: .73 }
 .bubble.dim { opacity: .21 }
 .index-row.dim { opacity: .54 }
-.bubble:hover, .bubble:focus-visible, .bubble[aria-pressed=true], .index-row:hover, .index-row:focus-visible { opacity: 1 }
+.bubble:hover, .bubble.hovered, .bubble:focus-visible, .bubble[aria-pressed=true], .index-row:hover, .index-row:focus-visible { opacity: 1 }
 #tip {
   pointer-events: none; position: absolute; z-index: 3; background: var(--ink); color: var(--paper);
   padding: 10px 13px; border-radius: 9px; font-weight: 600; font-size: 14px;
@@ -137,9 +149,10 @@ h2 { font-size: 19px; line-height: 1.3; font-weight: 650; letter-spacing: -.036e
 #repo-count { font-size: 12px; border-radius: 14px; padding: 4px 9px; font-weight: 550; color: var(--body); background: var(--soft); letter-spacing: 0; font-variant-numeric: tabular-nums }
 .sort { gap: 6px; padding: 7px 0 7px 8px; color: var(--body); font-size: 13px; font-weight: 500; box-shadow: none; border: 0 }
 .sort svg:first-child { width: 16px; height: 16px }
-#selection { gap: 7px; margin-top: 12px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 20px; font-size: 13px; font-weight: 500 }
+#selection { gap: 7px; margin-top: 12px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 20px; font-size: 13px; font-weight: 500; max-width: 100%; overflow-wrap: anywhere }
 #selection:hover { background: var(--soft) }
 #selection svg { width: 14px; height: 14px }
+#topic-hint { margin-top: 9px; color: var(--body); font-size: 13px }
 #repos { overflow: auto; padding: 0 26px; scrollbar-width: thin; scrollbar-color: var(--line) transparent }
 .make-cloud { flex: none; justify-content: center; gap: 9px; padding: 16px; margin-top: auto; border-top: 1px solid var(--line); font-size: 14px; font-weight: 600; letter-spacing: -.02em }
 .make-cloud:hover { background: var(--soft) }

@@ -88,6 +88,7 @@
         </label>
       </div>
       <button class="row" id="selection" title="Clear filter" hidden><i class="dot"></i><span></span><svg><use href="#cross"/></svg></button>
+      <p id="topic-hint" hidden>Choose an overlap or select related topics to see their shared projects.</p>
     </div>
     <div id="repos"></div>
     <a class="make-cloud row" href="https://github-contribution-cloud.reflective.ink/" target="_blank" rel="noopener noreferrer">
@@ -104,7 +105,8 @@
   <div class="row between"><h2 id="info-title">About this cloud</h2><button aria-label="Close" class="icon" id="close"><svg><use href="#cross"/></svg></button></div>
   <p id="scope"></p>
   <p id="coverage"></p>
-  <p>Each bubble groups repositories. Choose a bubble to see its projects and highlight related topics. Switch to the list to see every label.</p>
+  <p>Topics that appear together tend to sit close together. Each overlap means at least one repository has all the topics there. The layout is approximate and can’t show every combination.</p>
+  <p>Choose an overlap to see the shared projects, or select related topics one at a time to narrow the list. Select a topic again to remove it. The list view includes every label.</p>
   <p>Size bubbles by repository count, contributions by this user, or total GitHub stars. The scale adjusts to keep small groups visible. A repository can appear in several topics. Forks can share commits.</p>
   <small id="snapshot"></small>
 </dialog>
