@@ -8,9 +8,17 @@ Use **your own token** for either scan. Leave **GitHub username** blank for your
 
 The app follows the selection rule in `gen.py`. It checks the selected user’s **public starred repositories** and keeps ones where GitHub lists that user among the first 30 contributors. This can miss unstarred projects and contributions to large projects. Topics from a public same-name personal fork fill in missing upstream topics. The app filters singletons after collecting all pages. The Languages view uses each repository’s primary language.
 
-## Exploring topic intersections
+## Exploring the repository map
 
-Each topic appears once. Topics that often occur on the same repositories pull closer together. Hover over an overlap to see the shared count or select it to see the repositories. In the bundled example, **LLMs ∩ Dafny ∩ Verification** has seven projects.
+**Map** starts with one point per repository. Projects that share tags pull toward one another. A translucent outline surrounds the projects with a given tag and can split into several islands. A point inside three outlines belongs to all three topics. Look for the points to count shared projects. The area of an overlap depends on the layout.
+
+The map starts with the 5–10 most common topics, depending on the available space. Select a point to bring its tags into view and explore them in the sidebar. Select multiple labels to find shared projects. **All topics** opens the full index. Choose any combination there, then press **Map** to see it. The strip below the map holds repositories without topic data.
+
+Switch between **Map** and **Topics** to compare the same selection. Point size starts with contributions. Switch to stars or uniform points without changing the layout. The same map works offline in downloaded HTML.
+
+## Exploring the topic cloud
+
+In **Topics**, each topic appears once. Topics that often occur on the same repositories pull closer together. Hover over an overlap to see the shared count or select it to see the repositories. In the bundled example, **LLMs ∩ Dafny ∩ Verification** has seven projects.
 
 You can also select topics one at a time in the cloud or list. Highlighted topics narrow the result further. A dimmed topic starts a new selection. Select a chosen topic again to remove it, or press Escape to clear the selection.
 
@@ -62,7 +70,7 @@ Published snapshots last until replaced. Hourly cleanup removes expired contribu
 
 ## Verify
 
-`npm test` runs Node tests and the Worker in a local Miniflare runtime with real D1 SQL and simulated GitHub responses. It covers topic placement, multi-topic intersections, profile routes, publication, interrupted scans, retries, rollback, cross-account reuse, expiry, visibility checks, pagination, fork topics and the offline export. `npm run check` also runs a Wrangler deployment dry run.
+`npm test` runs Node tests and the Worker in a local Miniflare runtime with real D1 SQL and simulated GitHub responses. It covers repository clustering, SVG contour membership, topic placement, multi-topic intersections, profile routes, publication, interrupted scans, retries, rollback, cross-account reuse, expiry, visibility checks, pagination, fork topics and the offline export. `npm run check` also runs a Wrangler deployment dry run.
 
 ## License
 

@@ -107,6 +107,30 @@ select { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100% }
 #field.dragging, #field.dragging button { cursor: grabbing }
 #bubbles { position: absolute; inset: 0 }
 #bubbles, #art { isolation: isolate }
+.repo-map {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  overflow: visible; stroke: none; font-family: var(--font);
+}
+.repo-map [role=button] { cursor: pointer; transition: opacity .15s }
+.repo-map [role=button]:focus-visible { outline: none }
+.repo-map .muted { opacity: .2 }
+.contour { fill-opacity: .23; stroke-width: 1.6; transition: fill-opacity .15s }
+.contour.emphasis { fill-opacity: .35; stroke-width: 2.6 }
+.contour:focus-visible { stroke: var(--ink); stroke-width: 2.6 }
+.map-label {
+  font-weight: 700; letter-spacing: -.03em; fill: color-mix(in srgb, var(--ink) 84%, var(--tint));
+  paint-order: stroke fill; stroke: var(--field); stroke-width: 4; pointer-events: bounding-box;
+}
+.map-label tspan { font-weight: 600; letter-spacing: 0 }
+.map-label.muted { opacity: .43 }
+.map-caption { fill: var(--muted); font-size: 12px; font-weight: 550 }
+.map-divider { stroke: var(--line); stroke-width: 1.5 }
+.map-dot { fill: #25233c; stroke: var(--paper) }
+.dark .map-dot { fill: #f1efff }
+.untagged .map-dot { fill: var(--muted) }
+.map-point:is(.emphasis, :focus-visible) circle:first-child { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8 }
+.map-point:is(.emphasis, :focus-visible) .map-dot { fill: var(--ink) }
+#field.dragging .repo-map [role=button] { cursor: grabbing }
 .disk {
   position: absolute; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
   background: radial-gradient(ellipse at 28% 15%, var(--light), var(--color) 94%);
@@ -135,7 +159,7 @@ select { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100% }
 #tip {
   pointer-events: none; position: absolute; z-index: 3; background: var(--ink); color: var(--paper);
   padding: 10px 13px; border-radius: 9px; font-weight: 600; font-size: 14px;
-  max-width: calc(100% - 12px); box-shadow: 0 5px 15px #16162119;
+  max-width: min(360px, 100% - 12px); box-shadow: 0 5px 15px #16162119; overflow-wrap: anywhere;
 }
 #tip p { font-size: 12px; font-weight: 450; opacity: .86; margin-top: 3px }
 #empty-chart { margin: auto; text-align: center; padding: 24px; color: var(--body) }
@@ -160,6 +184,9 @@ h2 { font-size: 19px; line-height: 1.3; font-weight: 650; letter-spacing: -.036e
 .make-cloud svg:last-child { width: 15px; height: 15px; color: var(--body) }
 .repo { padding: 20px 0; display: block; position: relative; border-bottom: 1px solid var(--line); letter-spacing: -.012em }
 .repo:focus-visible { outline-offset: -1px }
+.repo-tags { display: flex; gap: 7px; flex-wrap: wrap; padding: 16px 0; font-size: 13px; color: var(--body) }
+.repo-tags button { gap: 6px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 16px; overflow-wrap: anywhere; text-align: left }
+.repo-tags button:hover { background: var(--soft); color: var(--ink) }
 .repo-head { gap: 14px; align-items: flex-start; font-size: 16px; font-weight: 650; letter-spacing: -.022em; line-height: 1.32; overflow-wrap: anywhere }
 .owner { color: var(--body); font-weight: 450 }
 .repo-head svg { width: 17px; height: 17px; margin-top: 2px; color: var(--muted); transition: transform .15s }
@@ -183,6 +210,7 @@ dialog small { display: block; border-top: 1px solid var(--line); padding-top: 1
   .size { gap: 6px }
   .measure { gap: 6px; padding: 0 8px }
   .segment button { padding: 0 9px }
+  .size > span, .segment svg { display: none }
 }
 @media (max-width: 900px) {
   body { height: auto }
@@ -228,12 +256,14 @@ dialog small { display: block; border-top: 1px solid var(--line); padding-top: 1
   .profile svg:first-child { display: none }
   .profile svg:last-child { width: 11px; height: 11px }
   .utilities { gap: 0 }
-  .toolbar { padding-top: 12px }
-  #explorer { height: clamp(435px, 63svh, 600px) }
+  .toolbar { padding-top: 12px; flex-wrap: wrap; justify-content: flex-end; gap: 8px }
+  #explorer { height: clamp(490px, 68svh, 660px) }
   .size, .measure { min-width: 0 }
+  .size > span { display: block; font-size: 12px }
+  .measure { height: 32px }
   #metric-label { text-overflow: ellipsis; overflow: hidden; white-space: nowrap }
-  .segment { gap: 0; padding: 3px }
-  .segment button { padding: 0 8px }
+  .segment { gap: 0; padding: 3px; width: 100% }
+  .segment button { padding: 0 8px; flex: auto; justify-content: center }
   .segment span { font-size: 11px }
   .chart-foot { padding-bottom: 12px; gap: 6px; min-height: 62px }
   .legend { margin-left: -3px; gap: 0; max-width: 228px }
@@ -264,10 +294,13 @@ dialog small { display: block; border-top: 1px solid var(--line); padding-top: 1
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important }
 }
-.controls #show-all { width: auto; height: auto; font-size: 12px; padding: 5px; background: var(--paper) }
+.controls #show-all { width: auto; height: auto; font-size: 12px; padding: 6px 9px; background: var(--paper); border: 1px solid var(--line) }
 .profile span { max-width: 15vw; overflow: hidden; text-overflow: ellipsis }
 .index-row { overflow-wrap: anywhere }
 @media (max-width: 540px) {
   .profile span { max-width: 40vw }
-  .controls:has(#show-all:not([hidden])) { flex-direction: column }
+  .controls #show-all { position: absolute; left: var(--gutter); top: 58px }
+}
+@media (max-width: 400px) {
+  .size > span { display: none }
 }

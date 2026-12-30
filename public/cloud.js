@@ -5,11 +5,11 @@ const icon = name => '<svg aria-hidden="true"><use href="#' + name + '"/></svg>'
 // Topics describe the subject of a project. Languages come from the separate
 // primary-language field, so a Scheme project can have a Scala topic.
 const groups = {
-  languages: ['Language tags', '#9585fa', '#c6bcff'],
-  ai: ['AI & ML', '#ff855b', '#ffb593'],
-  programming: ['Programming', '#4acd9f', '#a0efd1'],
-  logic: ['Logic & proofs', '#ffc445', '#ffe79a'],
-  other: ['Other', '#65afff', '#addbff']
+  languages: ['Language tags', '#9585fa', '#c6bcff', '#bb62dc'],
+  ai: ['AI & ML', '#ff855b', '#ffb593', '#ffa13c'],
+  programming: ['Programming', '#4acd9f', '#a0efd1', '#249c97'],
+  logic: ['Logic & proofs', '#ffc445', '#ffe79a', '#ec9740'],
+  other: ['Other', '#65afff', '#addbff', '#45c5ea']
 };
 const categories = new Map();
 function categorize(group, topics) {
@@ -52,7 +52,7 @@ export function aggregate(repos, mode, category, metric) {
         const isTopic = mode === 'topics';
         const color = isTopic ? groups[group][1] : languageColor(key);
         grouped.set(key, {
-          key, title: isTopic ? topicTitle(key) : key, color,
+          key, title: isTopic ? topicTitle(key) : key, color, alternate: groups[group][3],
           fill: isTopic ? color : 'color-mix(in srgb, ' + color + ' 68%, white)',
           light: isTopic ? groups[group][2] : 'color-mix(in srgb, ' + color + ' 32%, white)',
           repos: [], stars: 0, contributions: 0
@@ -320,7 +320,7 @@ export function intersection(parts) {
   };
 }
 
-export function mountCloud(snapshot, standalone = false) {
+export function mountCloud(snapshot, { createMap, standalone = false }) {
   const data = structuredClone(snapshot);
   const $ = id => document.getElementById(id);
   const profile = $('profile');
@@ -352,14 +352,19 @@ export function mountCloud(snapshot, standalone = false) {
     $('theme').setAttribute('aria-pressed', 'true');
     $('theme').innerHTML = icon('sun');
   }
-  let mode = data.repos.some(r => r.topics.length) ? 'topics' : 'languages', category = null, selected = null, listView = false;
-  let nodes = [], matches = [], ranked = [], layout, pinned;
+  const modes = ['map', 'topics', 'languages'];
+  let mode = data.repos.some(r => r.topics.length) ? 'map' : 'languages';
+  let category = null, selected = null, picked = null, listView = false;
+  let nodes = [], matches = [], ranked = [], layout, pinned, map;
+  let pointMetric = 'contributions', groupMetric = 'repos';
+  const mapping = () => mode === 'map' && !listView;
+  const grouping = () => mode === 'map' ? 'topics' : mode;
   function rankGroups(key) {
-    ranked = aggregate(matches, mode, category, metric.value);
+    ranked = aggregate(matches, grouping(), category, mapping() ? 'repos' : metric.value);
     const keys = key ? key.split('∩') : [];
     const parts = ranked.filter(node => keys.includes(node.key));
     selected = parts.length === keys.length ? intersection(parts) : null;
-    nodes = listView ? ranked : ranked.slice(0, 125);
+    nodes = listView || mapping() ? ranked : ranked.slice(0, 125);
     // Preserve a selection from the full index even if it falls below the cut.
     pinned = selected && parts.some(p => !nodes.includes(p));
     if (pinned) {
@@ -368,7 +373,7 @@ export function mountCloud(snapshot, standalone = false) {
       nodes = ranked.filter(n => keep.has(n));
     }
     layout = null;
-    $('show-all').hidden = listView || ranked.length <= 125;
+    $('show-all').hidden = listView || mapping() || ranked.length <= 125;
     $('show-all').textContent = (pinned ? 'Showing 125' : 'Top 125') + ' · See all';
   }
   $('show-all').onclick = () => $('view').click();
@@ -383,13 +388,20 @@ export function mountCloud(snapshot, standalone = false) {
     bubbles.style.transform = 'translate(' + panX + 'px,' + panY + 'px)';
   }
   function draw() {
-    if (listView || !nodes.length || !field.clientWidth) return;
+    if (listView || (!map && !nodes.length) || !field.clientWidth || !field.clientHeight) return;
     hideTip();
     const w = field.clientWidth, h = field.clientHeight;
-    if (!layout || layout.w !== w || layout.h !== h) {
-      layout = { w, h, positions: pack(nodes, Math.max(1, w - Math.min(60, w * .08)), Math.max(1, h - 32), metric.value) };
+    const width = Math.max(1, w - Math.min(60, w * .08)), height = Math.max(1, h - 32);
+    if (map) {
+      const shown = map.draw(width, height, zoom);
+      $('show-all').hidden = ranked.length <= shown;
+      $('show-all').textContent = 'All ' + ranked.length + ' topics';
+    } else {
+      if (!layout || layout.w !== w || layout.h !== h) {
+        layout = { w, h, positions: pack(nodes, width, height, metric.value) };
+      }
+      nodes.forEach((item, i) => placeBubble(item, layout.positions[i], w, h, zoom));
     }
-    nodes.forEach((item, i) => placeBubble(item, layout.positions[i], w, h, zoom));
     field.classList.toggle('zoomed', zoom > 1);
     $('out').disabled = zoom <= 1;
     $('in').disabled = zoom >= 5;
@@ -448,6 +460,26 @@ export function mountCloud(snapshot, standalone = false) {
     }
     hovered = null;
   }
+  function placeTip(item, middle, top, bottom) {
+    tip.textContent = item.title || item.name;
+    const stats = document.createElement('p');
+    const count = item.repos ? item.repos.length + (item.parts ? ' shared' : '') +
+      (item.repos.length === 1 ? ' repo' : ' repos') + '  ·  ' : '';
+    stats.textContent = count + format(item.contributions) + ' contributions  ·  ' + format(item.stars) + ' stars';
+    tip.append(stats);
+    if (item.topics?.length) {
+      const tags = document.createElement('p');
+      tags.textContent = item.topics.map(topicTitle).join(' · ');
+      tip.append(tags);
+    }
+    tip.hidden = false;
+    const box = field.getBoundingClientRect();
+    const left = middle - box.x - tip.offsetWidth / 2;
+    const above = top - box.top - tip.offsetHeight - 10;
+    const below = bottom - box.top + 10;
+    tip.style.left = Math.max(6, Math.min(field.clientWidth - tip.offsetWidth - 6, left)) + 'px';
+    tip.style.top = Math.max(6, Math.min(field.clientHeight - tip.offsetHeight - 6, above > 6 ? above : below)) + 'px';
+  }
   function showTip(node) {
     if (drag || listView || (!tip.hidden && hovered?.key === node.key)) return;
     hideTip();
@@ -456,23 +488,28 @@ export function mountCloud(snapshot, standalone = false) {
       part.button.classList.add('hovered');
       part.disk?.classList.add('hovered');
     }
-    tip.textContent = node.title;
-    const stats = document.createElement('p');
-    stats.textContent = node.repos.length + (node.parts ? ' shared' : '') + (node.repos.length === 1 ? ' repo' : ' repos') + '  ·  ' +
-      format(node.contributions) + ' contributions  ·  ' + format(node.stars) + ' stars';
-    tip.append(stats);
-    tip.hidden = false;
-    const rects = members(node).map(part => part.button.getBoundingClientRect()), box = field.getBoundingClientRect();
+    const rects = members(node).map(part => part.button.getBoundingClientRect());
     const middle = (Math.max(...rects.map(r => r.left)) + Math.min(...rects.map(r => r.right))) / 2;
-    const left = middle - box.x - tip.offsetWidth / 2;
-    const above = Math.min(...rects.map(r => r.top)) - box.top - tip.offsetHeight - 10;
-    const below = Math.max(...rects.map(r => r.bottom)) - box.top + 10;
-    tip.style.left = Math.max(6, Math.min(field.clientWidth - tip.offsetWidth - 6, left)) + 'px';
-    tip.style.top = Math.max(6, Math.min(field.clientHeight - tip.offsetHeight - 6, above > 6 ? above : below)) + 'px';
+    placeTip(node, middle, Math.min(...rects.map(r => r.top)), Math.max(...rects.map(r => r.bottom)));
+  }
+  function mapTip(repo, node, element, event) {
+    if (drag) return;
+    if (event.type === 'focus') {
+      if (!element.matches(':focus-visible')) return;
+      let r = element.getBoundingClientRect();
+      const box = field.getBoundingClientRect();
+      if (r.left < box.left || r.right > box.right || r.top < box.top || r.bottom > box.bottom) {
+        setZoom(1);
+        r = element.getBoundingClientRect();
+      }
+      placeTip(repo || node, (r.left + r.right) / 2, r.top, r.bottom);
+    } else placeTip(repo || node, event.clientX, event.clientY - 6, event.clientY + 6);
   }
 
   function highlight(repo) {
-    const keys = repo ? repo[mode] : selected?.repos.flatMap(r => r[mode]);
+    if (map) return map.highlight(repo, selected, picked);
+    const group = grouping();
+    const keys = repo ? repo[group] : selected?.repos.flatMap(r => r[group]);
     const related = new Set(keys);
     const dim = nodes.some(node => related.has(node.key));
     const active = members(selected);
@@ -484,7 +521,21 @@ export function mountCloud(snapshot, standalone = false) {
     }
   }
 
+  function updateLink() {
+    if (!standalone) return;
+    const fragment = selected ? '#' + mode + '=' + encodeURIComponent(selected.key) : '';
+    if (fragment !== location.hash) history.replaceState(null, '', location.href.split('#')[0] + fragment);
+  }
+  function pickRepo(repo) {
+    picked = picked === repo ? null : repo;
+    selected = null;
+    hideTip();
+    highlight();
+    renderRepos();
+    updateLink();
+  }
   function choose(node) {
+    picked = null;
     const active = members(selected);
     if (!node || node.key === selected?.key) selected = null;
     else if (!selected || node.parts || mode === 'languages') selected = node;
@@ -496,8 +547,7 @@ export function mountCloud(snapshot, standalone = false) {
       renderChart();
     } else highlight();
     renderRepos();
-    const fragment = selected ? '#' + mode + '=' + encodeURIComponent(selected.key) : '';
-    if (standalone) history.replaceState(null, '', location.href.split('#')[0] + fragment);
+    updateLink();
   }
   $('selection').onclick = () => choose(null);
 
@@ -531,26 +581,32 @@ export function mountCloud(snapshot, standalone = false) {
   }
   function renderChart() {
     hideTip();
-    const empty = !nodes.length;
+    const empty = mapping() ? !matches.length : !nodes.length;
     field.hidden = empty || listView;
     $('index').hidden = empty || !listView;
     $('empty-chart').hidden = !empty;
-    $('empty-chart').textContent = matches.length && !category ?
-      'No ' + mode + ' reported for these projects. Try the other view.' : 'No matching ' + mode;
+    $('empty-chart').textContent = mapping() ? 'No matching repositories' : matches.length && !category ?
+      'No ' + grouping() + ' reported for these projects. Try another view.' : 'No matching ' + grouping();
     document.querySelector('.zoom').hidden = empty || listView;
-    document.querySelector('.size > span').textContent = listView ? 'Rank by' : 'Size by';
-    metric.setAttribute('aria-label', listView ? 'Rank groups by' : 'Size bubbles by');
+    document.querySelector('.size > span').textContent = listView ? 'Rank by' : mapping() ? 'Point size' : 'Size by';
+    metric.setAttribute('aria-label', listView ? 'Rank groups by' : mapping() ? 'Size points by' : 'Size bubbles by');
+    metric.options[0].textContent = mapping() ? 'Uniform' : 'Repositories';
     $('metric-label').textContent = metric.selectedOptions[0].text;
     $('view').setAttribute('aria-pressed', listView);
-    $('view').title = listView ? 'Show cloud' : 'Show list';
-    $('view').innerHTML = icon(listView ? 'cloud-icon' : 'list-icon');
+    $('view').title = listView ? (mode === 'map' ? 'Show map' : 'Show cloud') : 'Show list';
+    $('view').innerHTML = icon(listView ? (mode === 'map' ? 'map-icon' : 'cloud-icon') : 'list-icon');
     bubbles.replaceChildren();
     $('index').replaceChildren();
-    const target = listView ? $('index') : bubbles;
-    target.append(...nodes.map(makeButton));
-    target.scrollTop = 0;
-    setZoom(1);
+    map = null;
+    if (mapping() && !empty) {
+      map = createMap(bubbles, matches, ranked, metric.value, { pick: pickRepo, choose, tip: mapTip, hide: hideTip });
+    } else {
+      const target = listView ? $('index') : bubbles;
+      target.append(...nodes.map(makeButton));
+      target.scrollTop = 0;
+    }
     highlight();
+    setZoom(1);
   }
 
   function renderLegend() {
@@ -614,18 +670,38 @@ export function mountCloud(snapshot, standalone = false) {
   }
   function renderRepos() {
     $('sort-label').textContent = sort.selectedOptions[0].text;
-    const results = selected ? [...selected.repos] : [...matches];
+    const results = picked ? [picked] : selected ? [...selected.repos] : [...matches];
     results.sort((a, b) => (sort.value === 'name' ? 0 : b[sort.value] - a[sort.value]) || a.name.localeCompare(b.name));
     $('repo-count').textContent = format(results.length);
-    $('selection').hidden = !selected;
-    $('topic-hint').hidden = Boolean(selected) || mode !== 'topics' || !matches.some(r => r.topics.length > 1);
-    if (selected) {
-      $('selection').style.setProperty('--color', selected.color);
-      $('selection').querySelector('span').textContent = selected.title;
-      $('selection').setAttribute('aria-label', 'Clear ' + selected.title + ' filter');
+    $('selection').hidden = !selected && !picked;
+    const hint = $('topic-hint');
+    hint.hidden = Boolean(selected || picked) || !matches.length || mode === 'languages';
+    hint.textContent = mapping() ? 'Each point is a repository. Select one to see its tags, or combine topic labels to find shared projects.' :
+      listView ? 'Select topics to find shared projects.' : 'Choose an overlap or select related topics to see their shared projects.';
+    if (selected || picked) {
+      const title = picked ? picked.name : selected.title;
+      $('selection').style.setProperty('--color', picked ? 'var(--ink)' : selected.color);
+      $('selection').querySelector('span').textContent = title;
+      $('selection').setAttribute('aria-label', 'Clear ' + title + ' filter');
     }
     const panel = $('repos');
     panel.replaceChildren(...results.map(repoLink));
+    if (picked) {
+      const tags = document.createElement('div');
+      tags.className = 'repo-tags';
+      for (const node of ranked) {
+        if (!picked.topics.includes(node.key)) continue;
+        const button = document.createElement('button');
+        button.className = 'row';
+        button.style.setProperty('--color', node.color);
+        button.innerHTML = '<i class="dot"></i>';
+        button.append(node.title);
+        button.onclick = () => choose(node);
+        tags.append(button);
+      }
+      if (!tags.childElementCount) tags.textContent = 'No topics';
+      panel.append(tags);
+    }
     if (!results.length) {
       panel.innerHTML = '<div class="no-results">No matching repositories<br><button>Clear filters</button></div>';
       panel.querySelector('button').onclick = clearAll;
@@ -634,21 +710,24 @@ export function mountCloud(snapshot, standalone = false) {
   }
 
   function render(key) {
+    picked = null;
+    metric.value = mapping() ? pointMetric : groupMetric;
     const terms = normalize(query.value.trim()).split(/\s+/);
     matches = data.repos.filter(repo => terms.every(term => repo.search.includes(term)));
     rankGroups(key);
-    for (const id of ['topics', 'languages']) {
-      $(id).setAttribute('aria-pressed', id === mode);
-      $(id).querySelector('span').textContent = id === mode ? ranked.length : new Set(matches.flatMap(r => r[id])).size;
-    }
     if (category) matches = [...new Set(ranked.flatMap(node => node.repos))];
+    for (const id of modes) {
+      $(id).setAttribute('aria-pressed', id === mode);
+      $(id).querySelector('span').textContent = id === 'map' ? matches.length :
+        id === grouping() ? ranked.length : new Set(matches.flatMap(r => r[id])).size;
+    }
     renderLegend();
     renderChart();
     renderRepos();
   }
   function resetSelection() {
-    if (standalone && location.hash) history.replaceState(null, '', location.href.split('#')[0]);
     render();
+    updateLink();
   }
   function closeSearch() {
     document.querySelector('header').classList.remove('searching');
@@ -665,21 +744,28 @@ export function mountCloud(snapshot, standalone = false) {
     query.focus();
     query.select();
   }
-  for (const id of ['topics', 'languages']) {
+  for (const id of modes) {
     $(id).onclick = () => {
+      if (listView && mode === id) return $('view').click();
+      // Compare the same set of projects from either side of the topic map.
+      const keepTopics = mode !== id && mode !== 'languages' && id !== 'languages';
       mode = id;
-      category = null;
-      resetSelection();
+      listView = false;
+      if (!keepTopics) category = null;
+      render(keepTopics ? selected?.key : null);
+      updateLink();
     };
   }
   metric.onchange = () => {
+    if (mapping()) pointMetric = metric.value;
+    else groupMetric = metric.value;
     // Follow the same topics as they change size and rank.
-    const animate = !listView && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const animate = !listView && !mapping() && !matchMedia('(prefers-reduced-motion: reduce)').matches;
     const previous = animate && new Map(nodes.map(n => [n.key, n.button.getBoundingClientRect()]));
     const key = selected?.key;
     rankGroups(key);
     renderChart();
-    if (key && !selected) renderRepos();
+    if (picked || (key && !selected)) renderRepos();
     if (!animate) return;
     for (const node of nodes) {
       if (!previous.has(node.key)) continue;
@@ -707,13 +793,13 @@ export function mountCloud(snapshot, standalone = false) {
       openSearch();
     }
     if (e.key === 'Escape') {
-      if (selected) choose(null);
+      if (selected || picked) choose(null);
       else clearAll();
     }
   }
   document.addEventListener('keydown', keyboard);
   const link = new URLSearchParams(standalone ? location.hash.slice(1) : '');
-  if (link.has('languages')) mode = 'languages';
+  mode = modes.find(id => link.has(id)) || mode;
   render(link.get(mode));
   return () => {
     observer.disconnect();
@@ -722,22 +808,10 @@ export function mountCloud(snapshot, standalone = false) {
 }
 
 // The landing page previews the example using the same geometry as the explorer.
-export function preview(field, data) {
-  const nodes = aggregate(data.repos, 'topics', null, 'repos').slice(0, 38);
-  for (const node of nodes) {
-    const el = document.createElement('span');
-    el.className = 'bubble';
-    el.style.setProperty('--color', node.fill);
-    el.style.setProperty('--light', node.light);
-    el.innerHTML = '<span></span><span class="value"></span>';
-    node.button = el;
-    addDisk(field, node);
-    field.append(el);
-  }
+export function preview(field, data, createMap) {
+  const repos = data.repos.filter(repo => repo.topics.length);
+  const map = createMap(field, repos, aggregate(repos, 'topics', null, 'repos'), 'contributions');
   new ResizeObserver(() => {
-    const w = field.clientWidth, h = field.clientHeight;
-    if (!w || !h) return;
-    const layout = pack(nodes, w - 12, h - 12, 'repos');
-    nodes.forEach((node, i) => placeBubble(node, layout[i], w, h));
+    map.draw(field.clientWidth - 12, field.clientHeight - 12);
   }).observe(field);
 }

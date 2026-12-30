@@ -6,6 +6,7 @@
   <symbol id="moon" viewBox="0 0 24 24"><path d="M21 13a9 9 0 0 1-10-10A9 9 0 1 0 21 13Z"/></symbol>
   <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
   <symbol id="cloud-icon" viewBox="0 0 24 24"><circle cx="8" cy="8" r="5.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="16" cy="16" r="5"/><circle cx="5" cy="18" r="2.5"/></symbol>
+  <symbol id="map-icon" viewBox="0 0 24 24"><path d="M3 12C5 6 5 2 11 3S23 7 21 13 18 22 11 21 1 18 3 12Z"/><circle cx="9" cy="14" r="1.5"/><circle cx="14" cy="9" r="1.5"/></symbol>
   <symbol id="list-icon" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12M3 5h1m-1 7h1m-1 7h1"/></symbol>
   <symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3 6.3 7 1-5 4.9 1.2 7L12 18l-6.2 3.2 1.2-7-5-4.9 7-1Z"/></symbol>
   <symbol id="commit" viewBox="0 0 24 24"><path d="M2 12h5m10 0h5"/><circle cx="12" cy="12" r="5"/></symbol>
@@ -38,8 +39,9 @@
   <section id="explorer" aria-label="Contributions">
     <button class="skip" id="skip">Skip to repositories</button>
     <div class="row between toolbar">
-      <div class="segment row" role="group" aria-label="Group repositories by">
-        <button class="row" id="topics" aria-pressed="true"><svg><use href="#cloud-icon"/></svg>Topics <span></span></button>
+      <div class="segment row" role="group" aria-label="Visualization">
+        <button class="row" id="map" title="Repository map" aria-pressed="true"><svg><use href="#map-icon"/></svg>Map <span></span></button>
+        <button class="row" id="topics" aria-pressed="false"><svg><use href="#cloud-icon"/></svg>Topics <span></span></button>
         <button class="row" id="languages" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 4l-4 16"/></svg>Languages <span></span></button>
       </div>
       <div class="row size">
@@ -88,7 +90,7 @@
         </label>
       </div>
       <button class="row" id="selection" title="Clear filter" hidden><i class="dot"></i><span></span><svg><use href="#cross"/></svg></button>
-      <p id="topic-hint" hidden>Choose an overlap or select related topics to see their shared projects.</p>
+      <p id="topic-hint" hidden></p>
     </div>
     <div id="repos"></div>
     <a class="make-cloud row" href="https://github-contribution-cloud.reflective.ink/" target="_blank" rel="noopener noreferrer">
@@ -105,8 +107,9 @@
   <div class="row between"><h2 id="info-title">About this cloud</h2><button aria-label="Close" class="icon" id="close"><svg><use href="#cross"/></svg></button></div>
   <p id="scope"></p>
   <p id="coverage"></p>
-  <p>Topics that appear together tend to sit close together. Each overlap means at least one repository has all the topics there. The layout is approximate and can’t show every combination.</p>
-  <p>Choose an overlap to see the shared projects, or select related topics one at a time to narrow the list. Select a topic again to remove it. The list view includes every label.</p>
+  <p>On the map, each point is one repository. Shared tags pull projects together. Colored outlines enclose projects with the most common tags. A topic can have several islands. Points inside multiple outlines have all those tags.</p>
+  <p>Select a point to explore its tags. Select topic labels one at a time to find shared projects. The list includes every topic. Return to the map to see your selection.</p>
+  <p>In Topics, each bubble represents one tag. Choose an overlap to see shared projects. The layout is approximate and can’t show every combination.</p>
   <p>Size bubbles by repository count, contributions by this user, or total GitHub stars. The scale adjusts to keep small groups visible. A repository can appear in several topics. Forks can share commits.</p>
   <small id="snapshot"></small>
 </dialog>

@@ -59,7 +59,7 @@ test('reject invalid usernames locally and refuse a response for a different acc
 
 test('project text round-trips as data in the downloaded HTML', () => {
   const data = { description: '</script><p>example</p>' };
-  const html = standaloneHtml(data, '<main></main>', '', '');
+  const html = standaloneHtml(data, '<main></main>', '', '', '');
   assert.ok(!html.includes(data.description));
   assert.deepEqual(JSON.parse(html.split('id="cloud-data">')[1].split('</script>')[0]), data);
 });
@@ -67,7 +67,9 @@ test('project text round-trips as data in the downloaded HTML', () => {
 test('the shared viewer and its offline export link back to the official generator', () => {
   const asset = name => readFileSync('public/' + name, 'utf8');
   const view = asset('view.html');
-  const html = standaloneHtml({ user: 'me', repos: [] }, view, asset('cloud.css'), asset('cloud.js'));
+  const html = standaloneHtml({ user: 'me', repos: [] }, view, asset('cloud.css'), asset('cloud.js'), asset('map.js'));
+  assert.match(html, /function createMap\(/);
+  assert.doesNotMatch(html, /^import /m);
   const link = 'href="https://github-contribution-cloud.reflective.ink/"';
   assert.ok(view.includes(link));
   assert.ok(html.includes(link));

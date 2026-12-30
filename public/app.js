@@ -1,4 +1,5 @@
 import { mountCloud, preview } from './cloud.js';
+import { createMap } from './map.js';
 import { scan, standaloneHtml } from './scan.js';
 import { validUsername } from './snapshot.js';
 
@@ -109,8 +110,8 @@ async function download(data, view) {
   $('download-error')?.remove();
   button.disabled = true;
   try {
-    const [css, renderer] = await Promise.all([asset('/cloud.css'), asset('/cloud.js')]);
-    const html = standaloneHtml(data, view, css, renderer);
+    const [css, renderer, map] = await Promise.all([asset('/cloud.css'), asset('/cloud.js'), asset('/map.js')]);
+    const html = standaloneHtml(data, view, css, renderer, map);
     const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
     const link = document.createElement('a');
     link.href = url;
@@ -207,7 +208,7 @@ async function display(result) {
   $('download').onclick = () => download(data, view);
   $('home').hidden = true;
   viewer.hidden = false;
-  dispose = mountCloud(data);
+  dispose = mountCloud(data, { createMap });
   window.scrollTo(0, 0);
   if (controller) $('return').focus({ preventScroll: true });
 }
@@ -223,7 +224,7 @@ async function loadPreview() {
   try {
     const { data } = await readCloud('namin');
     art.hidden = !data?.repos.some(repo => repo.topics.length);
-    if (!art.hidden) preview(art, data);
+    if (!art.hidden) preview(art, data, createMap);
   } catch {
     // The link to /namin works even while the preview is unavailable.
     art.hidden = true;

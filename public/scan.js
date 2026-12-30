@@ -54,7 +54,7 @@ export async function scan(token, signal, report, username = '', checkpoint = {}
   }
 }
 
-export function standaloneHtml(data, view, css, renderer) {
+export function standaloneHtml(data, view, css, renderer, map) {
   // Only trusted static assets are embedded as markup. GitHub strings are
   // always JSON data, including descriptions containing closing script tags.
   const payload = JSON.stringify(data).replaceAll('<', '\\u003c');
@@ -64,8 +64,8 @@ export function standaloneHtml(data, view, css, renderer) {
     '<meta name="referrer" content="no-referrer"><title>Contribution Cloud</title>',
     '<style>', css, '</style></head><body>', view,
     '<script type="application/json" id="cloud-data">', payload, '</script>',
-    '<script type="module">', renderer,
-    "mountCloud(JSON.parse(document.getElementById('cloud-data').textContent), true);",
+    '<script type="module">', map, renderer,
+    "mountCloud(JSON.parse(document.getElementById('cloud-data').textContent), { createMap, standalone: true });",
     '</script></body></html>'
   ].join('\n');
 }
