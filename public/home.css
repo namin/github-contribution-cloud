@@ -31,8 +31,8 @@
 #username::placeholder { font-size: 15px; color: var(--muted) }
 #token::placeholder { font: 14px ui-monospace, monospace; color: var(--muted) }
 .primary { justify-content: center; gap: 12px; width: 100%; background: var(--ink); color: var(--paper); font-weight: 600; font-size: 16px; letter-spacing: -.02em; padding: 15px; border-radius: 11px }
-.primary svg, #example svg { transition: transform .2s }
-.primary:hover svg, #example:hover svg { transform: translateX(4px) }
+.primary svg, .example-link > svg { transition: transform .2s }
+.primary:hover svg, #example:hover .example-link > svg { transform: translateX(4px) }
 .primary:hover { opacity: .91 }
 .privacy { margin: 16px 0 0; max-width: 410px; align-items: flex-start; gap: 8px; color: var(--body); font-size: 13px; line-height: 1.55 }
 .privacy > svg { margin-top: 2px; width: 15px; height: 15px }

@@ -224,7 +224,7 @@ async function loadPreview() {
   try {
     const { data } = await readCloud('namin');
     art.hidden = !data?.repos.some(repo => repo.topics.length);
-    if (!art.hidden) preview(art, data, createMap);
+    if (!art.hidden) preview(art, data);
   } catch {
     // The link to /namin works even while the preview is unavailable.
     art.hidden = true;

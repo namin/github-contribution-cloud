@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { aggregate, intersection, pack } from '../public/cloud.js';
+import { aggregate, initialMode, intersection, pack } from '../public/cloud.js';
 
 const repo = (topics, stars = 0, contributions = 1) => ({ topics, stars, contributions });
 const topics = repos => aggregate(repos, 'topics', null, 'repos');
@@ -22,6 +22,14 @@ function shareRegion(disks) {
   }
   return false;
 }
+
+test('clouds open in Topics when available and respect links in downloaded HTML', () => {
+  const repos = [repo([]), repo(['llm'])];
+  assert.equal(initialMode(repos, new URLSearchParams()), 'topics');
+  assert.equal(initialMode([repo([])], new URLSearchParams()), 'languages');
+  assert.equal(initialMode(repos, new URLSearchParams('map=llm')), 'map');
+  assert.equal(initialMode(repos, new URLSearchParams('languages=Python')), 'languages');
+});
 
 test('one node per topic, with exact shared projects and totals at any depth', () => {
   const first = repo(['a', 'b', 'c', 'd', 'a'], 5, 7);

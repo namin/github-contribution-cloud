@@ -250,8 +250,7 @@ function svgElement(name, attrs) {
   return element;
 }
 
-// The preview and explorer use the same SVG. Scale the view as a unit when
-// zooming so the repository locations and the boundaries stay registered.
+// Scale the SVG as a unit so points and boundaries stay aligned when zooming.
 export function createMap(container, repos, topics, metric, events) {
   const svg = svgElement('svg', { class: 'repo-map', stroke: 'none' });
   const outlines = svgElement('g', {});

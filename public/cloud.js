@@ -282,16 +282,22 @@ function labelBubble(item, diameter) {
   button.classList.toggle('subtle', !showName);
 }
 
-// Blend only the fills. Keep all outlines, labels and hit targets above them.
-function addDisk(container, node) {
-  const disk = document.createElement('span');
-  disk.className = 'disk';
-  disk.setAttribute('aria-hidden', 'true');
-  disk.style.setProperty('--color', node.fill);
-  disk.style.setProperty('--light', node.light);
-  container.append(disk);
-  node.disk = disk;
-  node.button.classList.add('topic');
+function setupBubble(container, node, mode) {
+  const { button } = node;
+  button.className = 'bubble';
+  button.innerHTML = '<span></span><span class="value"></span>';
+  if (mode === 'topics') {
+    // Blend only the fills. Keep outlines, labels and hit targets above them.
+    const disk = document.createElement('span');
+    disk.className = 'disk';
+    disk.setAttribute('aria-hidden', 'true');
+    container.append(disk);
+    node.disk = disk;
+    button.classList.add('topic');
+  }
+  const fill = node.disk || button;
+  fill.style.setProperty('--color', node.fill);
+  fill.style.setProperty('--light', node.light);
 }
 
 function placeBubble(node, { x, y, diameter, labelX, labelY }, width, height, zoom = 1) {
@@ -318,6 +324,12 @@ export function intersection(parts) {
     stars: repos.reduce((sum, repo) => sum + repo.stars, 0),
     contributions: repos.reduce((sum, repo) => sum + repo.contributions, 0)
   };
+}
+
+const modes = ['topics', 'map', 'languages'];
+
+export function initialMode(repos, link) {
+  return modes.find(id => link.has(id)) || (repos.some(r => r.topics.length) ? 'topics' : 'languages');
 }
 
 export function mountCloud(snapshot, { createMap, standalone = false }) {
@@ -352,8 +364,8 @@ export function mountCloud(snapshot, { createMap, standalone = false }) {
     $('theme').setAttribute('aria-pressed', 'true');
     $('theme').innerHTML = icon('sun');
   }
-  const modes = ['map', 'topics', 'languages'];
-  let mode = data.repos.some(r => r.topics.length) ? 'map' : 'languages';
+  const link = new URLSearchParams(standalone ? location.hash.slice(1) : '');
+  let mode = initialMode(data.repos, link);
   let category = null, selected = null, picked = null, listView = false;
   let nodes = [], matches = [], ranked = [], layout, pinned, map;
   let pointMetric = 'contributions', groupMetric = 'repos';
@@ -554,18 +566,16 @@ export function mountCloud(snapshot, { createMap, standalone = false }) {
   function makeButton(node) {
     const button = document.createElement('button');
     node.button = button;
-    button.className = listView ? 'index-row row' : 'bubble';
-    button.style.setProperty('--color', listView ? node.color : node.fill);
-    button.style.setProperty('--light', node.light);
     button.setAttribute('aria-label', node.title + ', ' + format(node.value) + ' ' + metric.selectedOptions[0].text.toLowerCase());
     button.onclick = event => choose(event.detail ? region(event, node) : node);
     if (listView) {
+      button.className = 'index-row row';
+      button.style.setProperty('--color', node.color);
       button.innerHTML = '<i class="dot"></i><span></span><span></span>';
       button.children[1].textContent = node.title;
       button.lastChild.textContent = format(node.value);
     } else {
-      button.innerHTML = '<span></span><span class="value"></span>';
-      if (mode === 'topics') addDisk(bubbles, node);
+      setupBubble(bubbles, node, mode);
       button.onpointerenter = button.onpointermove = event => {
         if (event.pointerType === 'mouse' && !drag) showTip(region(event, node));
       };
@@ -798,8 +808,6 @@ export function mountCloud(snapshot, { createMap, standalone = false }) {
     }
   }
   document.addEventListener('keydown', keyboard);
-  const link = new URLSearchParams(standalone ? location.hash.slice(1) : '');
-  mode = modes.find(id => link.has(id)) || mode;
   render(link.get(mode));
   return () => {
     observer.disconnect();
@@ -807,11 +815,18 @@ export function mountCloud(snapshot, { createMap, standalone = false }) {
   };
 }
 
-// The landing page previews the example using the same geometry as the explorer.
-export function preview(field, data, createMap) {
-  const repos = data.repos.filter(repo => repo.topics.length);
-  const map = createMap(field, repos, aggregate(repos, 'topics', null, 'repos'), 'contributions');
+// The whole preview is a link, so its topic labels are non-interactive.
+export function preview(field, data) {
+  const nodes = aggregate(data.repos, 'topics', null, 'repos').slice(0, 38);
+  for (const node of nodes) {
+    node.button = document.createElement('span');
+    setupBubble(field, node, 'topics');
+    field.append(node.button);
+  }
   new ResizeObserver(() => {
-    map.draw(field.clientWidth - 12, field.clientHeight - 12);
+    const w = field.clientWidth, h = field.clientHeight;
+    if (w <= 12 || h <= 12) return;
+    const layout = pack(nodes, w - 12, h - 12, 'repos');
+    nodes.forEach((node, i) => placeBubble(node, layout[i], w, h));
   }).observe(field);
 }
